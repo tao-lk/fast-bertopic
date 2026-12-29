@@ -93,3 +93,7 @@ benchmark/models/
 benchmark/results/html/
 benchmark/results/*.pkl
 benchmark/results/*.stats
+
+# Rust extension build artifacts
+rust_core/target/
+benchmark/rust_target/

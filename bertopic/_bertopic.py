@@ -150,7 +150,7 @@ class BERTopic:
         min_topic_size: int = 10,
         nr_topics: Union[int, str] | None = None,
         low_memory: bool = False,
-        calculate_probabilities: bool = False,
+        calculate_probabilities: bool = True,
         seed_topic_list: List[List[str]] | None = None,
         zeroshot_topic_list: List[str] | None = None,
         zeroshot_min_similarity: float = 0.7,
@@ -1294,6 +1294,33 @@ class BERTopic:
         if isinstance(documents, str):
             documents = [documents]
 
+        use_rust = self._can_use_rust_approximate(
+            use_embedding_model, separator, window, stride
+        )
+        if use_rust:
+            from bertopic import _core
+
+            vectorizer = self.vectorizer_model
+            vocab = {str(key): int(value) for key, value in vectorizer.vocabulary_.items()}
+            idf = np.ascontiguousarray(
+                self.ctfidf_model._idf_diag.diagonal(), dtype=np.float64
+            )
+            topic_matrix = self.c_tf_idf_[self._outliers :]
+            if sp.issparse(topic_matrix):
+                topic_matrix = topic_matrix.toarray()
+            topic_matrix = np.ascontiguousarray(topic_matrix, dtype=np.float64)
+            lowercase = bool(getattr(vectorizer, "lowercase", True))
+            reduce_frequent_words = bool(
+                getattr(self.ctfidf_model, "reduce_frequent_words", False)
+            )
+        else:
+            _core = None
+            vocab = None
+            idf = None
+            topic_matrix = None
+            lowercase = False
+            reduce_frequent_words = False
+
         if batch_size is None:
             batch_size = len(documents)
             batches = 1
@@ -1309,6 +1336,27 @@ class BERTopic:
             # Extract tokens
             analyzer = self.vectorizer_model.build_tokenizer()
             tokens = [analyzer(document) for document in doc_set]
+
+            if use_rust:
+                batch_dist, batch_tokens = _core.approximate_distribution(
+                    tokens,
+                    vocab,
+                    idf,
+                    topic_matrix,
+                    int(window),
+                    int(stride),
+                    float(min_similarity),
+                    bool(padding),
+                    reduce_frequent_words,
+                    lowercase,
+                    bool(calculate_tokens),
+                )
+                topic_distributions.append(batch_dist)
+                if calculate_tokens:
+                    topic_token_distributions.extend(batch_tokens)
+                else:
+                    topic_token_distributions = None
+                continue
 
             # Extract token sets
             all_sentences = []
@@ -1427,6 +1475,52 @@ class BERTopic:
         topic_distributions = np.vstack(topic_distributions)
 
         return topic_distributions, topic_token_distributions
+
+    def _can_use_rust_approximate(
+        self,
+        use_embedding_model: bool,
+        separator: str,
+        window: int,
+        stride: int,
+    ) -> bool:
+        """Check whether the built-in c-TF-IDF approximation can use the Rust core."""
+        if use_embedding_model or separator != " ":
+            return False
+        if isinstance(window, bool) or isinstance(stride, bool):
+            return False
+        if not isinstance(window, int) or not isinstance(stride, int):
+            return False
+        if window <= 0 or stride <= 0:
+            return False
+        vectorizer = self.vectorizer_model
+        if type(vectorizer) is not CountVectorizer:
+            return False
+        if getattr(vectorizer, "analyzer", None) != "word":
+            return False
+        if getattr(vectorizer, "ngram_range", None) != (1, 1):
+            return False
+        if getattr(vectorizer, "binary", True):
+            return False
+        if getattr(vectorizer, "preprocessor", None) is not None:
+            return False
+        if getattr(vectorizer, "strip_accents", None) is not None:
+            return False
+        if getattr(vectorizer, "tokenizer", None) is not None and getattr(
+            vectorizer, "lowercase", True
+        ):
+            return False
+        if getattr(vectorizer, "vocabulary_", None) is None:
+            return False
+        ctfidf = self.ctfidf_model
+        if type(ctfidf) is not ClassTfidfTransformer:
+            return False
+        if not getattr(ctfidf, "use_idf", True):
+            return False
+        if getattr(ctfidf, "_idf_diag", None) is None:
+            return False
+        if getattr(self, "c_tf_idf_", None) is None:
+            return False
+        return True
 
     def find_topics(
         self, search_term: str | None = None, image: str | None = None, top_n: int = 5
@@ -4787,12 +4881,62 @@ class BERTopic:
         # Map array of probabilities (probability for assigned topic per document)
         if probabilities is not None:
             if len(probabilities.shape) == 2:
-                mapped_probabilities = np.zeros(
-                    (
-                        probabilities.shape[0],
-                        len(set(mappings.values())) - self._outliers,
+                n_rows, n_in = probabilities.shape
+                n_out = len(set(mappings.values())) - self._outliers
+                if isinstance(probabilities, np.memmap):
+                    pairs = [
+                        (int(from_topic), int(to_topic))
+                        for from_topic, to_topic in mappings.items()
+                        if to_topic != -1 and from_topic != -1
+                    ]
+                    sources = {from_topic for from_topic, _ in pairs}
+                    targets = {to_topic for _, to_topic in pairs}
+                    is_permutation = (
+                        n_out == n_in
+                        and len(pairs) == n_in
+                        and sources == set(range(n_in))
+                        and targets == set(range(n_in))
+                        and len(targets) == n_in
                     )
-                )
+                    if is_permutation and getattr(probabilities, "mode", "r") != "r":
+                        inverse = np.empty(n_in, dtype=np.intp)
+                        for from_topic, to_topic in pairs:
+                            inverse[to_topic] = from_topic
+                        row_block = max(1, min(16384, 128_000_000 // max(1, n_in * 8)))
+                        for start in range(0, n_rows, row_block):
+                            end = min(start + row_block, n_rows)
+                            block = np.array(probabilities[start:end], copy=True)
+                            probabilities[start:end] = block[:, inverse]
+                        probabilities.flush()
+                        return probabilities
+
+                    import tempfile
+                    fd, output_path = tempfile.mkstemp(prefix="bertopic_prob_map_", suffix=".npy")
+                    import os
+                    os.close(fd)
+                    mapped_probabilities = np.lib.format.open_memmap(
+                        output_path,
+                        mode="w+",
+                        dtype=np.float64,
+                        shape=(n_rows, n_out),
+                    )
+                    row_block = max(1, min(16384, 64_000_000 // max(1, n_out * 8)))
+                    for start in range(0, n_rows, row_block):
+                        end = min(start + row_block, n_rows)
+                        block = np.zeros((end - start, n_out), dtype=np.float64)
+                        for from_topic, to_topic in pairs:
+                            block[:, to_topic] += np.asarray(
+                                probabilities[start:end, from_topic], dtype=np.float64
+                            )
+                        mapped_probabilities[start:end] = block
+                    mapped_probabilities.flush()
+                    try:
+                        self._probability_mapped_path = output_path
+                    except Exception:
+                        pass
+                    return mapped_probabilities
+
+                mapped_probabilities = np.zeros((n_rows, n_out))
                 for from_topic, to_topic in mappings.items():
                     if to_topic != -1 and from_topic != -1:
                         mapped_probabilities[:, to_topic] += probabilities[:, from_topic]

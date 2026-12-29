@@ -38,7 +38,9 @@ def hdbscan_delegator(model, func: str, embeddings: np.ndarray = None):
     # All points membership
     if func == "all_points_membership_vectors":
         if isinstance(model, hdbscan.HDBSCAN):
-            return hdbscan.all_points_membership_vectors(model)
+            from bertopic.cluster._rust_probability import all_points_membership_vectors as rust_membership_vectors
+
+            return rust_membership_vectors(model)
 
         str_type_model = str(type(model)).lower()
         if "cuml" in str_type_model and "hdbscan" in str_type_model:
