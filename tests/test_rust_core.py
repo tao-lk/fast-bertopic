@@ -260,3 +260,27 @@ def test_rust_ctfidf_matches_python_path_exactly(monkeypatch):
                 assert np.array_equal(rust_result.indptr, python_result.indptr)
                 assert np.array_equal(rust_result.indices, python_result.indices)
                 assert np.array_equal(rust_result.data, python_result.data)
+
+
+def test_rust_umap_cosine_matches_original_exactly():
+    import umap.distances as distances
+    import umap.umap_ as umap_module
+
+    from bertopic.dimensionality import _rust_umap
+
+    original = _rust_umap._original_pairwise_distances
+    assert original is not None
+    rng = np.random.default_rng(29)
+    for dtype in [np.float32, np.float64]:
+        for shape in [(1, 7), (5, 16), (23, 64)]:
+            matrix = rng.normal(size=shape).astype(dtype)
+            matrix[0] = 0.0
+            if shape[0] > 2:
+                matrix[1] = matrix[2]
+            wide = rng.normal(size=(shape[0], shape[1] * 2)).astype(dtype)
+            non_contiguous = wide[:, ::2]
+            for data in [matrix, non_contiguous]:
+                expected = original(data, metric=distances.cosine)
+                actual = umap_module.pairwise_distances(data, metric=distances.cosine)
+                assert actual.dtype == expected.dtype
+                assert np.array_equal(expected, actual)
