@@ -1531,7 +1531,13 @@ class BERTopic:
             return False
         if getattr(vectorizer, "strip_accents", None) is not None:
             return False
-        if getattr(vectorizer, "tokenizer", None) is not None and getattr(
+        # The Python reference tokenizes each joined window again. A custom
+        # tokenizer can segment the joined window differently, so only the
+        # default tokenizer and str.split keep identical tokens after joining.
+        tokenizer = getattr(vectorizer, "tokenizer", None)
+        if tokenizer is not None and tokenizer is not str.split:
+            return False
+        if tokenizer is not None and getattr(
             vectorizer, "lowercase", True
         ):
             return False

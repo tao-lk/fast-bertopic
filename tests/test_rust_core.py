@@ -69,6 +69,18 @@ def test_forced_memmap_probabilities_match_in_memory(monkeypatch):
     )
 
 
+def test_custom_tokenizer_uses_python_approximation_path():
+    model, docs, _, _ = build_model()
+    model.vectorizer_model = CountVectorizer(tokenizer=str.split, token_pattern=None, lowercase=False)
+    model.vectorizer_model.fit(docs)
+    assert model._can_use_rust_approximate(False, " ", 4, 1)
+    model.vectorizer_model = CountVectorizer(
+        tokenizer=lambda text: list(text), token_pattern=None, lowercase=False
+    )
+    model.vectorizer_model.fit(docs)
+    assert not model._can_use_rust_approximate(False, " ", 4, 1)
+
+
 def test_approximate_distribution_rust_matches_python_path():
     model, docs, _, _ = build_model()
     assert model._can_use_rust_approximate(False, " ", 4, 1)
