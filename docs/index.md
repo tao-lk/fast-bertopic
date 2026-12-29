@@ -7,14 +7,14 @@ hide:
 
 <img src="logo.png" width="320" align="right" alt="fast-bertopic logo" />
 
-**fast-bertopic** 是保留 BERTopic 公开 API 与默认行为的 Rust 加速主题建模实现。安装名为 `fast-bertopic`，导入包名仍为 `bertopic`。
+**fast-bertopic** 是保留 BERTopic 公开 API 与默认行为的 Rust 加速主题建模实现。安装名为 `fast-bertopic`，导入包名为 `fast_bertopic`，与上游 `bertopic` 包隔离。
 
 ## 安装
 
-当前 `0.0.1` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子，轮子标签为 `cp38-abi3-win_amd64`：
+当前 `0.0.2` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子，轮子标签为 `cp38-abi3-win_amd64`：
 
 ```bash
-pip install fast-bertopic==0.0.1
+pip install fast-bertopic==0.0.2
 ```
 
 其他操作系统平台当前未提供预编译轮子，需要从对应平台构建 Rust 扩展。
@@ -22,7 +22,7 @@ pip install fast-bertopic==0.0.1
 ## 快速开始
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 docs = [
     "Rust accelerates topic modeling while preserving API compatibility.",
@@ -48,7 +48,7 @@ print(topic_model.get_topic_info())
 
 - [The Algorithm](algorithm/algorithm.md)
 - [Quick Start](getting_started/quickstart/quickstart.md)
-- [API Reference](api/bertopic.md)
+- [API Reference](api/fast_bertopic.md)
 - [Changelog](changelog.md)
 
 ## 上游项目

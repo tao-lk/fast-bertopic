@@ -29,8 +29,8 @@ Using this feature is straightforward:
 ```python
 from datasets import load_dataset
 
-from bertopic import BERTopic
-from bertopic.representation import KeyBERTInspired
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import KeyBERTInspired
 
 # We select a subsample of 5000 abstracts from ArXiv
 dataset = load_dataset("CShorten/ML-ArXiv-Papers")["train"]

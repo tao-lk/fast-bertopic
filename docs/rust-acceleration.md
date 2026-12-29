@@ -1,6 +1,6 @@
 # Rust 加速模块
 
-`fast-bertopic` 保留 BERTopic 0.17.4 的公开接口与默认参数，使用 Rust 扩展替换本地建模核心中的高耗时路径。安装名称为 `fast-bertopic`，导入路径仍为 `bertopic`。
+`fast-bertopic` 保留 BERTopic 0.17.4 的公开接口与默认参数，使用 Rust 扩展替换本地建模核心中的高耗时路径。安装名称为 `fast-bertopic`，导入路径为 `fast_bertopic`。
 
 ## 加速范围
 

@@ -14,7 +14,7 @@ with HDBSCAN.
 First, let us prepare the data needed for our topic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 data = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))

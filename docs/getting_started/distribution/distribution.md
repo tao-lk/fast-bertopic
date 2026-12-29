@@ -28,7 +28,7 @@ to a document's topic distribution.
 To calculate our topic distributions, we first need to fit a basic topic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))['data']

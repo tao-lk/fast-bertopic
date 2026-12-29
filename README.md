@@ -10,7 +10,7 @@
 
 **fast-bertopic** 是面向极致运行速度的 BERTopic 兼容主题建模包。项目保留 BERTopic 0.17.4 的公开类、函数、方法签名与默认行为，使用 Rust 重写核心计算路径，并通过本地对照测试验证主题分配、成员概率和主题词权重的数值一致性。
 
-安装名为 `fast-bertopic`，导入包名仍为 `bertopic`，现有代码无需修改导入语句即可切换到加速实现。
+安装名为 `fast-bertopic`，导入包名为 `fast_bertopic`，与上游 `bertopic` 包隔离，避免命名冲突。
 
 ## 核心特性
 
@@ -22,13 +22,38 @@
 
 ## 安装
 
-当前 `0.0.1` 首发版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子：
+当前 `0.0.2` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子：
 
 ```bash
-pip install fast-bertopic==0.0.1
+pip install fast-bertopic==0.0.2
+```
+
+安装语义嵌入与可视化扩展：
+
+```bash
+pip install "fast-bertopic[embedding,plotting]==0.0.2"
 ```
 
 轮子标签为 `cp38-abi3-win_amd64`，使用 Python 3.8 稳定 ABI 构建，可在 CPython 3.8 至 3.14 的 Windows x64 环境安装使用。其他操作系统平台尚未提供预编译轮子，需要从对应平台构建 Rust 扩展。
+
+运行时依赖：
+
+- `hdbscan>=0.8.29`
+- `umap-learn>=0.5.0`
+- `numpy>=1.20.0`
+- `pandas>=1.1.5`
+- `scikit-learn>=1.0`
+- `tqdm>=4.41.1`
+
+可选扩展：
+
+- `embedding`：`sentence-transformers>=0.4.1`，未安装时默认回退到 `TfidfVectorizer` 与 `TruncatedSVD` 组合
+- `plotting`：`plotly>=4.7.0`，可视化功能所需
+- `transformers`：`torch>=1.4.0`、`transformers>=3.5.1`，文本生成与零样本分类所需
+- `vision`：`Pillow>=9.2.0`、`sentence-transformers>=0.4.1`，图像主题建模所需
+- `datamap`：`datamapplot>=0.1`、`matplotlib>=3.8`、`plotly>=4.7.0`
+- `fastembed`、`flair`、`gensim`、`spacy`、`use`：对应可选嵌入后端
+- `docs`、`test`：文档构建与测试工具
 
 源码开发依赖：
 
@@ -39,7 +64,7 @@ pip install fast-bertopic==0.0.1
 ## 快速开始
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 docs = [
     "Rust accelerates topic modeling while preserving API compatibility.",
@@ -55,7 +80,7 @@ print(topic_model.get_topic_info())
 使用预计算嵌入可以在不重复调用嵌入模型的情况下拟合：
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 topic_model = BERTopic(embedding_model=None)
 topics, probabilities = topic_model.fit_transform(docs, embeddings=embeddings)
@@ -89,7 +114,7 @@ Rust 重写覆盖本地建模核心，不替代嵌入模型推理本身。嵌入
 
 ## 项目信息
 
-- 作者：Kathy
+- 作者：洛卡
 - 仓库：[github.com/tao-lk/fast-bertopic](https://github.com/tao-lk/fast-bertopic)
 - 问题反馈：[GitHub Issues](https://github.com/tao-lk/fast-bertopic/issues)
 - 首个版本：`0.0.1`

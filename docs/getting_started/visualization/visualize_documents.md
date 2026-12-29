@@ -9,7 +9,7 @@ purposes. This process can be quite expensive, so it is advised to adhere to the
 ```python
 from sklearn.datasets import fetch_20newsgroups
 from sentence_transformers import SentenceTransformer
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from umap import UMAP
 
 # Prepare embeddings
@@ -86,7 +86,7 @@ fig = topic_model.visualize_document_datamap(docs, reduced_embeddings=reduced_em
 We can generate the topic-document probability matrix by simply setting `calculate_probabilities=True` if a HDBSCAN model is used:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(calculate_probabilities=True)
 topics, probs = topic_model.fit_transform(docs)
 ```
@@ -96,7 +96,7 @@ The resulting `probs` variable contains the soft-clustering as done through HDBS
 If a non-HDBSCAN model is used, we can estimate the topic distributions after training our model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 topic_model = BERTopic()
 topics, _ = topic_model.fit_transform(docs)

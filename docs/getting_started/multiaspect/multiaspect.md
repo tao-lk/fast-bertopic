@@ -10,9 +10,9 @@ Therefore, `multi-aspect topic modeling` is introduced! During the `.fit` or `.f
 The approach is rather straightforward. We might want to represent our topics using a `PartOfSpeech` representation model but we might also want to try out `KeyBERTInspired` and compare those representation models. We can do this as follows:
 
 ```python
-from bertopic.representation import KeyBERTInspired
-from bertopic.representation import PartOfSpeech
-from bertopic.representation import MaximalMarginalRelevance
+from fast_bertopic.representation import KeyBERTInspired
+from fast_bertopic.representation import PartOfSpeech
+from fast_bertopic.representation import MaximalMarginalRelevance
 from sklearn.datasets import fetch_20newsgroups
 
 # Documents to train on

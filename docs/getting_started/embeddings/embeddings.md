@@ -19,7 +19,7 @@ You can select any model from sentence-transformers [here](https://www.sbert.net
 and pass it through BERTopic with `embedding_model`:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(embedding_model="all-MiniLM-L6-v2")
 ```
 
@@ -78,7 +78,7 @@ pip install model2vec[distill]
 To then distill common embedding models, you need to import the `Model2VecBackend` from BERTopic:
 
 ```python
-from bertopic.backend import Model2VecBackend
+from fast_bertopic.backend import Model2VecBackend
 
 # Choose a model to distill (a non-Model2Vec model)
 embedding_model = Model2VecBackend(
@@ -92,7 +92,7 @@ topic_model = BERTopic(embedding_model=embedding_model)
 You can also choose a custom vectorizer for creating the vocabulary and define custom arguments for the distillatio process:
 
 ```python
-from bertopic.backend import Model2VecBackend
+from fast_bertopic.backend import Model2VecBackend
 from sklearn.feature_extraction.text import CountVectorizer
 
 # Choose a model to distill (a non-Model2Vec model)
@@ -129,7 +129,7 @@ topic_model = BERTopic(embedding_model=embedding_model)
 
 ```python
 from langchain_community.embeddings import HuggingFaceInstructEmbeddings
-from bertopic.backend import LangChainBackend
+from fast_bertopic.backend import LangChainBackend
 
 hf_embedding = HuggingFaceInstructEmbeddings()
 langchain_embedder = LangChainBackend(hf_embedding)
@@ -261,16 +261,16 @@ topic_model = BERTopic(embedding_model=pipe)
     be able to support online learning then you might want to explore
     the [scikit-partial](https://github.com/koaning/scikit-partial) project.
     Moreover, since this backend does not generate representations on a word level,
-    it does not support the `bertopic.representation` models.
+    it does not support the `fast_bertopic.representation` models.
 
 
 ## **OpenAI**
-To use OpenAI's external API, we need to define our key and explicitly call `bertopic.backend.OpenAIBackend`
+To use OpenAI's external API, we need to define our key and explicitly call `fast_bertopic.backend.OpenAIBackend`
 to be used in our topic model:
 
 ```python
 import openai
-from bertopic.backend import OpenAIBackend
+from fast_bertopic.backend import OpenAIBackend
 
 client = openai.OpenAI(api_key="sk-...")
 embedding_model = OpenAIBackend(client, "text-embedding-ada-002")
@@ -280,12 +280,12 @@ topic_model = BERTopic(embedding_model=embedding_model)
 
 
 ## **Cohere**
-To use Cohere's external API, we need to define our key and explicitly call `bertopic.backend.CohereBackend`
+To use Cohere's external API, we need to define our key and explicitly call `fast_bertopic.backend.CohereBackend`
 to be used in our topic model:
 
 ```python
 import cohere
-from bertopic.backend import CohereBackend
+from fast_bertopic.backend import CohereBackend
 
 client = cohere.Client("MY_API_KEY")
 embedding_model = CohereBackend(client)
@@ -299,7 +299,7 @@ and it supports popular embedding models.
 You can easily use it as in the example below:
 
 ```python
-from bertopic.backend import FastEmbedBackend
+from fast_bertopic.backend import FastEmbedBackend
 
 embedding_model = FastEmbedBackend("BAAI/bge-small-en-v1.5")
 topic_model = BERTopic(embedding_model=embedding_model)
@@ -314,7 +314,7 @@ To create embeddings for both text and images in the same vector space, we can u
 This model uses a clip-vit based model that is capable of embedding text, images, or both:
 
 ```python
-from bertopic.backend import MultiModalBackend
+from fast_bertopic.backend import MultiModalBackend
 model = MultiModalBackend('clip-ViT-B-32', batch_size=32)
 
 # Embed documents only
@@ -329,11 +329,11 @@ doc_image_embeddings = model.embed(docs, images)
 
 
 ## **Custom Backend**
-If your backend or model cannot be found in the ones currently available, you can use the `bertopic.backend.BaseEmbedder` class to
+If your backend or model cannot be found in the ones currently available, you can use the `fast_bertopic.backend.BaseEmbedder` class to
 create your backend. Below, you will find an example of creating a SentenceTransformer backend for BERTopic:
 
 ```python
-from bertopic.backend import BaseEmbedder
+from fast_bertopic.backend import BaseEmbedder
 from sentence_transformers import SentenceTransformer
 
 class CustomEmbedder(BaseEmbedder):
@@ -349,7 +349,7 @@ class CustomEmbedder(BaseEmbedder):
 embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 custom_embedder = CustomEmbedder(embedding_model=embedding_model)
 
-# Pass custom backend to bertopic
+# Pass custom backend to fast_bertopic
 topic_model = BERTopic(embedding_model=custom_embedder)
 ```
 

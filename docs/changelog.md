@@ -5,6 +5,21 @@ hide:
 
 # Changelog
 
+## **Version 0.0.2**
+*Release date: 30 December, 2026*
+
+第二个公开版本，版本号按 `0.0.1` 步长递增。
+
+### 变更
+
+- 导入包名由 `bertopic` 改为 `fast_bertopic`，与上游 BERTopic 包隔离，避免命名冲突。
+- 公开类、函数、方法和默认行为保持不变。
+- 作者名称更新为洛卡。
+- 移除基础依赖中的 `llvmlite`，将 `sentence-transformers` 与 `plotly` 移入 `embedding` 与 `plotting` 可选扩展，移除未使用的 `accelerate` 依赖。
+- 新增 `transformers` 可选扩展，移除 `flair` 扩展中的冗余间接依赖声明。
+- 移除未使用的 PyYAML 导入与废弃的 scikit-learn 1.0 之前兼容分支。
+- 轮子继续使用 Python 3.8 稳定 ABI，标签为 `cp38-abi3-win_amd64`。
+
 ## **Version 0.0.1**
 *Release date: 29 December, 2026*
 

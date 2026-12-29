@@ -15,7 +15,7 @@ First, we train three separate models on different parts of the data:
 
 ```python
 from umap import UMAP
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from datasets import load_dataset
 
 dataset = load_dataset("CShorten/ML-ArXiv-Papers")["train"]

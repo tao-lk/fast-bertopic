@@ -70,13 +70,13 @@ We start by installing the relevant packages:
 pip install tiktoken openai
 ```
 
-Then, we use `bertopic.representation.OpenAI` to represent our topics with nicely written labels. We specify that documents that we put in the prompt cannot exceed 100 tokens each. Since we will put 4 documents in the prompt, they will total roughly 400 tokens:
+Then, we use `fast_bertopic.representation.OpenAI` to represent our topics with nicely written labels. We specify that documents that we put in the prompt cannot exceed 100 tokens each. Since we will put 4 documents in the prompt, they will total roughly 400 tokens:
 
 ```python
 import openai
 import tiktoken
-from bertopic.representation import OpenAI
-from bertopic import BERTopic
+from fast_bertopic.representation import OpenAI
+from fast_bertopic import BERTopic
 
 # Tokenizer
 tokenizer= tiktoken.encoding_for_model("gpt-3.5-turbo")
@@ -106,8 +106,8 @@ methods are created as a way to support whatever might be released in the future
 Using a GPT-like model from the huggingface hub is rather straightforward:
 
 ```python
-from bertopic.representation import TextGeneration
-from bertopic import BERTopic
+from fast_bertopic.representation import TextGeneration
+from fast_bertopic import BERTopic
 
 # Create your representation model
 representation_model = TextGeneration('gpt2')
@@ -121,7 +121,7 @@ much better results with a `flan-T5` like model:
 
 ```python
 from transformers import pipeline
-from bertopic.representation import TextGeneration
+from fast_bertopic.representation import TextGeneration
 
 prompt = "I have a topic described by the following keywords: [KEYWORDS]. Based on the previous keywords, what is this topic about?"
 
@@ -196,7 +196,7 @@ After creating this prompt template, we can create our representation model to b
 
 
 ```python
-from bertopic.representation import TextGeneration
+from fast_bertopic.representation import TextGeneration
 
 # Text generation with Zephyr
 zephyr = TextGeneration(generator, prompt=prompt)
@@ -302,8 +302,8 @@ Three pieces of the prompt were created:
 After having generated our prompt template, we can start running our topic model:
 
 ```python
-from bertopic.representation import TextGeneration
-from bertopic import BERTopic
+from fast_bertopic.representation import TextGeneration
+from fast_bertopic import BERTopic
 
 # Text generation with Llama
 llama2 = TextGeneration(generator, prompt=prompt)
@@ -341,8 +341,8 @@ wget https://huggingface.co/TheBloke/zephyr-7B-alpha-GGUF/resolve/main/zephyr-7b
 Finally, we can now use the model with BERTopic in just a couple of lines:
 
 ```python
-from bertopic import BERTopic
-from bertopic.representation import LlamaCPP
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import LlamaCPP
 
 # Use llama.cpp to load in a 4-bit quantized version of Zephyr 7B Alpha
 representation_model = LlamaCPP("zephyr-7b-alpha.Q4_K_M.gguf")
@@ -354,8 +354,8 @@ topic_model = BERTopic(representation_model=representation_model,  verbose=True)
 If you want to have more control over the LLMs parameters, you can run it like so:
 
 ```python
-from bertopic import BERTopic
-from bertopic.representation import LlamaCPP
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import LlamaCPP
 from llama_cpp import Llama
 
 # Use llama.cpp to load in a 4-bit quantized version of Zephyr 7B Alpha
@@ -396,8 +396,8 @@ Then, get yourself an API key and use OpenAI's API as follows:
 
 ```python
 import openai
-from bertopic.representation import OpenAI
-from bertopic import BERTopic
+from fast_bertopic.representation import OpenAI
+from fast_bertopic import BERTopic
 
 # Create your representation model
 client = openai.OpenAI(api_key="sk-...")
@@ -488,8 +488,8 @@ Select one from the list and you can use it in BERTopic as follows:
 
 ```python
 import openai
-from bertopic.representation import OpenAI
-from bertopic import BERTopic
+from fast_bertopic.representation import OpenAI
+from fast_bertopic import BERTopic
 
 client = openai.OpenAI(
     base_url = 'http://localhost:11434/v1', #wherever ollama is running
@@ -519,8 +519,8 @@ Let's show an example with OpenAI:
 
 ```python
 import os
-from bertopic import BERTopic
-from bertopic.representation import LiteLLM
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import LiteLLM
 
 # set ENV variables
 os.environ["OPENAI_API_KEY"] = "MY_KEY"
@@ -556,7 +556,7 @@ chain = load_qa_chain(OpenAI(temperature=0, openai_api_key=my_openai_api_key), c
 Finally, you can pass the chain to BERTopic as follows:
 
 ```python
-from bertopic.representation import LangChain
+from fast_bertopic.representation import LangChain
 
 # Create your representation model
 representation_model = LangChain(chain)
@@ -590,8 +590,8 @@ Then, get yourself an API key and use Cohere's API as follows:
 
 ```python
 import cohere
-from bertopic.representation import Cohere
-from bertopic import BERTopic
+from fast_bertopic.representation import Cohere
+from fast_bertopic import BERTopic
 
 # Create your representation model
 co = cohere.Client(my_api_key)

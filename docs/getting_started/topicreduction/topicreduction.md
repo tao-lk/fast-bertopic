@@ -14,7 +14,7 @@ topics and merge them. Using `sklearn.cluster.AgglomerativeClustering`, the resu
 To do so, you can make sure of the `nr_topics` parameter:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(nr_topics=20)
 ```
 
@@ -44,7 +44,7 @@ Another benefit of HDBSCAN is that it generates outliers. These outliers prevent
 To use this option, we simply set `nr_topics` to `"auto"`:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(nr_topics="auto")
 ```
 
@@ -53,7 +53,7 @@ Finally, we can also reduce the number of topics after having trained a BERTopic
 Instead, we can decide afterward how many topics seem realistic:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 # Create topics -> Typically over 50 topics

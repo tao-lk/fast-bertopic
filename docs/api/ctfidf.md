@@ -1,3 +1,3 @@
 # `c-TF-IDF`
 
-::: bertopic.vectorizers.ClassTfidfTransformer
+::: fast_bertopic.vectorizers.ClassTfidfTransformer

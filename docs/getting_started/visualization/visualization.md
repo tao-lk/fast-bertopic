@@ -14,7 +14,7 @@ plotly such that we can create an interactive view.
 First, we need to train our model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))['data']
@@ -44,7 +44,7 @@ purposes. This process can be quite expensive, so it is advised to adhere to the
 ```python
 from sklearn.datasets import fetch_20newsgroups
 from sentence_transformers import SentenceTransformer
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from umap import UMAP
 
 # Prepare embeddings
@@ -107,7 +107,7 @@ hierarchical topics:
 First, we train a basic BERTopic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))["data"]
@@ -410,7 +410,7 @@ plotting them on a 2D plane. To do so, we first need to calculate the hierarchic
 ```python
 from sklearn.datasets import fetch_20newsgroups
 from sentence_transformers import SentenceTransformer
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from umap import UMAP
 
 # Prepare embeddings
@@ -519,7 +519,7 @@ Simply call `.visualize_topics_over_time` with the newly created topics over tim
 ```python
 import re
 import pandas as pd
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Prepare data
 trump = pd.read_csv('https://drive.google.com/uc?export=download&id=1xRKHaP-QwACMydlDnyFPEaFdtskJuBa6')
@@ -552,7 +552,7 @@ certain classes that you might have in your data.
 First, we need to train our model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 # Prepare data and classes
@@ -580,7 +580,7 @@ topic_model.visualize_topics_per_class(topics_per_class)
 We can generate the topic-document probability matrix by simply setting `calculate_probabilities=True` if a HDBSCAN model is used:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(calculate_probabilities=True)
 topics, probs = topic_model.fit_transform(docs)
 ```
@@ -590,7 +590,7 @@ The resulting `probs` variable contains the soft-clustering as done through HDBS
 If a non-HDBSCAN model is used, we can estimate the topic distributions after training our model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 topic_model = BERTopic()
 topics, _ = topic_model.fit_transform(docs)

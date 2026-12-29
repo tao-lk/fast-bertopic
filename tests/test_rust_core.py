@@ -5,8 +5,8 @@ from hdbscan import HDBSCAN
 from sklearn.feature_extraction.text import CountVectorizer
 from umap import UMAP
 
-from bertopic import BERTopic
-from bertopic.cluster._rust_probability import all_points_membership_vectors
+from fast_bertopic import BERTopic
+from fast_bertopic.cluster._rust_probability import all_points_membership_vectors
 
 
 def build_model(monkeypatch=None, threshold=None):
@@ -167,7 +167,7 @@ def test_streaming_chunk_size_does_not_change_results(monkeypatch):
 def test_rust_hdbscan_tree_matches_original_exactly():
     from sklearn.datasets import make_blobs
 
-    from bertopic.cluster import _rust_hdbscan as rust_hdbscan
+    from fast_bertopic.cluster import _rust_hdbscan as rust_hdbscan
     import hdbscan.hdbscan_ as hdbscan_module
 
     data, _ = make_blobs(
@@ -233,8 +233,8 @@ def test_rust_hdbscan_tree_matches_original_exactly():
 def test_rust_ctfidf_matches_python_path_exactly(monkeypatch):
     import scipy.sparse as sp
 
-    import bertopic.vectorizers._ctfidf as ctfidf_module
-    from bertopic.vectorizers import ClassTfidfTransformer
+    import fast_bertopic.vectorizers._ctfidf as ctfidf_module
+    from fast_bertopic.vectorizers import ClassTfidfTransformer
 
     rng = np.random.default_rng(23)
     n_rows, n_cols, nnz = 12, 140, 900
@@ -271,7 +271,7 @@ def test_rust_umap_cosine_matches_original_exactly():
     import umap.distances as distances
     import umap.umap_ as umap_module
 
-    from bertopic.dimensionality import _rust_umap
+    from fast_bertopic.dimensionality import _rust_umap
 
     original = _rust_umap._original_pairwise_distances
     assert original is not None
@@ -295,8 +295,8 @@ def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch)
     import umap.distances as distances
     import umap.umap_ as umap_module
 
-    from bertopic import _core
-    from bertopic.dimensionality import _rust_umap
+    from fast_bertopic import _core
+    from fast_bertopic.dimensionality import _rust_umap
 
     rng = np.random.default_rng(31)
     for dtype, full_kernel, row_kernel in [
@@ -335,7 +335,7 @@ def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch)
 
 
 def test_umap_memory_limit_uses_half_of_available_memory(monkeypatch):
-    from bertopic.dimensionality import _rust_umap
+    from fast_bertopic.dimensionality import _rust_umap
 
     monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
     monkeypatch.setattr(

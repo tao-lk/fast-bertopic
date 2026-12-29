@@ -4,7 +4,7 @@ to search for topics using search terms. First, let's create and train a BERTopi
 
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 # Create topics

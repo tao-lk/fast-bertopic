@@ -32,7 +32,7 @@ body:
       description: Please provide a minimal example, with code, that can be run to reproduce the issue.
       value: |
         ```python
-        from bertopic import BERTopic
+        from fast_bertopic import BERTopic
 
         ```
 

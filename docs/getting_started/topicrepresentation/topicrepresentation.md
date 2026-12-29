@@ -9,7 +9,7 @@ stop_words or you want to try out a different n_gram_range. We can use the funct
 the topic representation with new parameters for `c-TF-IDF`:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 # Create topics

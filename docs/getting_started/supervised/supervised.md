@@ -40,9 +40,9 @@ Then, we make sure to create empty instances of the dimensionality reduction and
 
 
 ```python
-from bertopic import BERTopic
-from bertopic.vectorizers import ClassTfidfTransformer
-from bertopic.dimensionality import BaseDimensionalityReduction
+from fast_bertopic import BERTopic
+from fast_bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic.dimensionality import BaseDimensionalityReduction
 from sklearn.linear_model import LogisticRegression
 
 # Get labeled data

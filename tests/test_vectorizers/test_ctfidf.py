@@ -6,7 +6,7 @@ from packaging import version
 from scipy.sparse import csr_matrix
 from sklearn import __version__ as sklearn_version
 from sklearn.feature_extraction.text import CountVectorizer
-from bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic.vectorizers import ClassTfidfTransformer
 
 
 @pytest.mark.parametrize(

@@ -14,7 +14,7 @@ plotly such that we can create an interactive view.
 First, we need to train our model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))['data']
@@ -63,7 +63,7 @@ Simply call `.visualize_topics_over_time` with the newly created topics over tim
 ```python
 import re
 import pandas as pd
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Prepare data
 trump = pd.read_csv('https://drive.google.com/uc?export=download&id=1xRKHaP-QwACMydlDnyFPEaFdtskJuBa6')
@@ -96,7 +96,7 @@ certain classes that you might have in your data.
 First, we need to train our model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 # Prepare data and classes

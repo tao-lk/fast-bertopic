@@ -1,3 +1,3 @@
 # `Term Score Decline`
 
-::: bertopic.plotting._term_rank.visualize_term_rank
+::: fast_bertopic.plotting._term_rank.visualize_term_rank

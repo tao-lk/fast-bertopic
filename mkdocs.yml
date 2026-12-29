@@ -2,7 +2,7 @@ site_name: fast-bertopic
 repo_url: https://github.com/tao-lk/fast-bertopic
 site_url: https://tao-lk.github.io/fast-bertopic/
 site_description: Rust-accelerated BERTopic-compatible topic modeling with matching public APIs.
-site_author: Kathy
+site_author: 洛卡
 use_directory_urls: false
 extra_css:
   - stylesheets/extra.css
@@ -56,7 +56,7 @@ nav:
   - FAQ: faq.md
   - Use Cases: usecases.md
   - API:
-      - BERTopic: api/bertopic.md
+      - BERTopic: api/fast_bertopic.md
       - Sub-models:
         - 1. Backends: api/backends.md
         - 2. Dimensionality Reduction: api/dimensionality.md
@@ -81,9 +81,9 @@ nav:
 plugins:
   - mkdocstrings:
       watch:
-        - bertopic
+        - fast_bertopic
   - search
-copyright: Copyright &copy; 2026 <a href="https://github.com/tao-lk">Kathy</a>. Based on BERTopic by Maarten Grootendorst.
+copyright: Copyright &copy; 2026 <a href="https://github.com/tao-lk">洛卡</a>. Based on BERTopic by Maarten Grootendorst.
 
 theme:
   custom_dir: images/

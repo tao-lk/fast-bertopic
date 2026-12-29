@@ -29,7 +29,7 @@ In order to guide BERTopic to that topic, we create a seed topic list that we pa
 there may be several other topics that we know should be in the documents. Let's also initialize those:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))["data"]

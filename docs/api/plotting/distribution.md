@@ -1,3 +1,3 @@
 # `Distribution`
 
-::: bertopic.plotting._distribution.visualize_distribution
+::: fast_bertopic.plotting._distribution.visualize_distribution

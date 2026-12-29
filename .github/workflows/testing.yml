@@ -34,7 +34,7 @@ jobs:
       run: |
         $env:PYO3_PYTHON = (python -c "import sys; print(sys.executable)")
         cargo build --release --manifest-path rust_core/Cargo.toml
-        Copy-Item rust_core/target/release/_core.dll bertopic/_core.pyd
+        Copy-Item rust_core/target/release/_core.dll fast_bertopic/_core.pyd
     - name: Build stable ABI wheel
       shell: pwsh
       run: |

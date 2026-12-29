@@ -1,3 +1,3 @@
 # `Vectorizers`
 
-::: bertopic.vectorizers._online_cv.OnlineCountVectorizer
+::: fast_bertopic.vectorizers._online_cv.OnlineCountVectorizer

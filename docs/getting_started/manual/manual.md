@@ -26,11 +26,11 @@ Then, we make sure to create empty instances of the dimensionality reduction and
 
 
 ```python
-from bertopic import BERTopic
-from bertopic.backend import BaseEmbedder
-from bertopic.cluster import BaseCluster
-from bertopic.vectorizers import ClassTfidfTransformer
-from bertopic.dimensionality import BaseDimensionalityReduction
+from fast_bertopic import BERTopic
+from fast_bertopic.backend import BaseEmbedder
+from fast_bertopic.cluster import BaseCluster
+from fast_bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic.dimensionality import BaseDimensionalityReduction
 
 # Prepare our empty sub-models and reduce frequent words while we are at it.
 empty_embedding_model = BaseEmbedder()

@@ -13,7 +13,7 @@ If you want to reproduce the results, at the expense of [performance](https://um
 any stochastic behavior:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from umap import UMAP
 
 umap_model = UMAP(n_neighbors=15, n_components=5,
@@ -32,7 +32,7 @@ New embedding models are released frequently and their performance keeps getting
 Many of these models can be used with `SentenceTransformers` in BERTopic, like so:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sentence_transformers import SentenceTransformer
 
 embedding_model = SentenceTransformer("BAAI/bge-base-en-v1.5")
@@ -55,7 +55,7 @@ same value of `min_cluster_size`. However, you can set it independently if you w
 result in less noise being generated.
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from hdbscan import HDBSCAN
 
 hdbscan_model = HDBSCAN(min_cluster_size=10, metric='euclidean',
@@ -71,7 +71,7 @@ topics, probs = topic_model.fit_transform(docs)
 Second, after training our BERTopic model, we can assign outliers to topics by making use of the `.reduce_outliers` function in BERTopic. An advantage of using this approach is that there are four built in strategies one can choose for reducing outliers. Moreover, this technique allows the user to experiment with reducing outliers across a number of strategies and parameters without actually having to re-train the topic model each time. You can learn more about the `.reduce_outlier` function [here](https://tao-lk.github.io/fast-bertopic/getting_started/outlier_reduction/outlier_reduction.html). The following is a minimal example of how to use this function:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train your BERTopic model
 topic_model = BERTopic()
@@ -85,7 +85,7 @@ Third, we can replace HDBSCAN with any other clustering algorithm that we want. 
 does not produce any outliers at all. Using k-Means instead of HDBSCAN is straightforward:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.cluster import KMeans
 
 cluster_model = KMeans(n_clusters=50)
@@ -101,7 +101,7 @@ our documents. I have found almost no disadvantages to using the `CountVectorize
 it is something I would strongly advise to try out:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.feature_extraction.text import CountVectorizer
 
 vectorizer_model = CountVectorizer(stop_words="english")
@@ -111,8 +111,8 @@ topic_model = BERTopic(vectorizer_model=vectorizer_model)
 We can also use the `ClassTfidfTransformer` to reduce the impact of frequent words. The result is very similar to explicitly removing stop words but this process does this automatically:
 
 ```python
-from bertopic import BERTopic
-from bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic import BERTopic
+from fast_bertopic.vectorizers import ClassTfidfTransformer
 
 ctfidf_model = ClassTfidfTransformer(reduce_frequent_words=True)
 topic_model = BERTopic(ctfidf_model=ctfidf_model)
@@ -128,7 +128,7 @@ Lastly, it is also possible to speed up BERTopic with [cuML's](https://rapids.ai
 
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from cuml.cluster import HDBSCAN
 from cuml.manifold import UMAP
 
@@ -154,7 +154,7 @@ probability matrix from being created. Moreover, HDBSCAN is quite slow when it t
 sparse c-TF-IDF matrix. You can do this as follows:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.feature_extraction.text import CountVectorizer
 
 vectorizer_model = CountVectorizer(ngram_range=(1, 2), stop_words="english", min_df=10)
@@ -203,7 +203,7 @@ inefficient and might significantly increase the computation time. To prevent th
 not calculated as a default. To calculate them, you will have to set `calculate_probabilities` to True:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(calculate_probabilities=True)
 topics, probs = topic_model.fit_transform(docs)
 ```
@@ -240,7 +240,7 @@ embedding_model = SentenceTransformer('path/to/unzipped/model')
 Then, pass it to BERTopic:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(embedding_model=embedding_model)
 ```
 
@@ -253,7 +253,7 @@ You can use [cuML](https://rapids.ai/start.html#rapids-release-selector) to spee
 UMAP and HDBSCAN through GPU acceleration:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from cuml.cluster import HDBSCAN
 from cuml.manifold import UMAP
 
@@ -291,7 +291,7 @@ vectorizer = CountVectorizer(tokenizer=tokenize_zh)
 Next, we pass our custom vectorizer to BERTopic and create our topic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic(embedding_model=model, verbose=True, vectorizer_model=vectorizer)
 topics, _ = topic_model.fit_transform(docs, embeddings=embeddings)
 ```

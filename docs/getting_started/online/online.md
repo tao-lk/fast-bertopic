@@ -28,7 +28,7 @@ For some steps, an online variant is more important than others. Typically, in s
 
 This means that we will need online variants for steps 2 through 4. Steps 2 and 3, dimensionality reduction and clustering, can be modeled through the use of Scikit-Learn's `.partial_fit` function. In other words, it supports any algorithm that can be trained using `.partial_fit` since these algorithms can be trained incrementally. For example, incremental dimensionality reduction can be achieved using Scikit-Learn's `IncrementalPCA` and incremental clustering with `MiniBatchKMeans`.
 
-Lastly, we need to develop an online variant for step 5, tokenization. In this step, a Bag-of-words representation is created through the `CountVectorizer`. However, as new data comes in, its vocabulary will need to be updated. For that purpose, `bertopic.vectorizers.OnlineCountVectorizer` was created that not only updates out-of-vocabulary words but also implements decay and cleaning functions to prevent the sparse bag-of-words matrix to become too large. Most notably, the `decay` parameter is a value between 0 and 1 to weigh the percentage of frequencies that the previous bag-of-words matrix should be reduced to. For example, a value of `.1` will decrease the frequencies in the bag-of-words matrix by 10% at each iteration. This will make sure that recent data has more weight than previous iterations. Similarly, `delete_min_df` will remove certain words from its vocabulary if their frequency is lower than a set value. This ties together with the `decay` parameter as some words will decay over time if not used. For more information regarding the `OnlineCountVectorizer`, please see the [vectorizers documentation](https://tao-lk.github.io/fast-bertopic/getting_started/vectorizers/vectorizers.html#onlinecountvectorizer).
+Lastly, we need to develop an online variant for step 5, tokenization. In this step, a Bag-of-words representation is created through the `CountVectorizer`. However, as new data comes in, its vocabulary will need to be updated. For that purpose, `fast_bertopic.vectorizers.OnlineCountVectorizer` was created that not only updates out-of-vocabulary words but also implements decay and cleaning functions to prevent the sparse bag-of-words matrix to become too large. Most notably, the `decay` parameter is a value between 0 and 1 to weigh the percentage of frequencies that the previous bag-of-words matrix should be reduced to. For example, a value of `.1` will decrease the frequencies in the bag-of-words matrix by 10% at each iteration. This will make sure that recent data has more weight than previous iterations. Similarly, `delete_min_df` will remove certain words from its vocabulary if their frequency is lower than a set value. This ties together with the `decay` parameter as some words will decay over time if not used. For more information regarding the `OnlineCountVectorizer`, please see the [vectorizers documentation](https://tao-lk.github.io/fast-bertopic/getting_started/vectorizers/vectorizers.html#onlinecountvectorizer).
 
 
 
@@ -49,7 +49,7 @@ Here, we created chunks of 1000 documents to be fed in BERTopic. Then, we will n
 ```python
 from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import IncrementalPCA
-from bertopic.vectorizers import OnlineCountVectorizer
+from fast_bertopic.vectorizers import OnlineCountVectorizer
 
 # Prepare sub-models that support online learning
 umap_model = IncrementalPCA(n_components=5)
@@ -60,7 +60,7 @@ vectorizer_model = OnlineCountVectorizer(stop_words="english", decay=.01)
 After having defined our sub-models, we can start training our topic model incrementally by looping over our document chunks:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 topic_model = BERTopic(umap_model=umap_model,
                        hdbscan_model=cluster_model,

@@ -115,7 +115,7 @@ Here, we will demonstrate a number of interesting and useful representations in 
 
 ```python
 import openai
-from bertopic.representation import KeyBERTInspired, MaximalMarginalRelevance, OpenAI, PartOfSpeech
+from fast_bertopic.representation import KeyBERTInspired, MaximalMarginalRelevance, OpenAI, PartOfSpeech
 
 # KeyBERT
 keybert_model = KeyBERTInspired()
@@ -151,7 +151,7 @@ representation_model = {
 Now that we have a set of best practices, we can use them in our training loop. Here, several different representations, keywords and labels for our topics will be created. If you want to iterate over the topic model it is advised to use the pre-calculated embeddings as that significantly speeds up training.
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 topic_model = BERTopic(
 
@@ -386,7 +386,7 @@ Instead, the assignment of topics is done through cosine similarity of document 
 To show its effect, let's start by disabling the logger:
 
 ```python
-from bertopic._utils import MyLogger
+from fast_bertopic._utils import MyLogger
 logger = MyLogger()
 logger.configure("ERROR")
 loaded_model.verbose = False

@@ -20,8 +20,8 @@ Since the topic representation is somewhat independent of the clustering step, w
 This class-based TF-IDF representation is enabled by default in BERTopic. However, we can explicitly pass it to BERTopic through the `ctfidf_model` allowing for parameter tuning and the customization of the topic extraction technique:
 
 ```python
-from bertopic import BERTopic
-from bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic import BERTopic
+from fast_bertopic.vectorizers import ClassTfidfTransformer
 
 ctfidf_model = ClassTfidfTransformer()
 topic_model = BERTopic(ctfidf_model=ctfidf_model )
@@ -47,8 +47,8 @@ the class-based BM-25 weighting is used instead:
 At smaller datasets, this variant can be more robust to stop words that appear in your data. It can be enabled as follows:
 
 ```python
-from bertopic import BERTopic
-from bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic import BERTopic
+from fast_bertopic.vectorizers import ClassTfidfTransformer
 
 ctfidf_model = ClassTfidfTransformer(bm25_weighting=True)
 topic_model = BERTopic(ctfidf_model=ctfidf_model )
@@ -71,8 +71,8 @@ Although seemingly a small change, it can have quite a large effect on the numbe
 
 
 ```python
-from bertopic import BERTopic
-from bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic import BERTopic
+from fast_bertopic.vectorizers import ClassTfidfTransformer
 
 ctfidf_model = ClassTfidfTransformer(reduce_frequent_words=True)
 topic_model = BERTopic(ctfidf_model=ctfidf_model )

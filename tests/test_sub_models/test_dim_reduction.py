@@ -4,7 +4,7 @@ import numpy as np
 from umap import UMAP
 from sklearn.decomposition import PCA
 
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 
 @pytest.mark.parametrize("dim_model", [UMAP, PCA])

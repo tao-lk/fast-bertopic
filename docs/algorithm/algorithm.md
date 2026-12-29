@@ -41,9 +41,9 @@ from hdbscan import HDBSCAN
 from sentence_transformers import SentenceTransformer
 from sklearn.feature_extraction.text import CountVectorizer
 
-from bertopic import BERTopic
-from bertopic.representation import KeyBERTInspired
-from bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import KeyBERTInspired
+from fast_bertopic.vectorizers import ClassTfidfTransformer
 
 
 # Step 1 - Extract embeddings
@@ -62,7 +62,7 @@ vectorizer_model = CountVectorizer(stop_words="english")
 ctfidf_model = ClassTfidfTransformer()
 
 # Step 6 - (Optional) Fine-tune topic representations with
-# a `bertopic.representation` model
+# a `fast_bertopic.representation` model
 representation_model = KeyBERTInspired()
 
 # All steps together
@@ -158,7 +158,7 @@ large models as they only need to operate on that small set of representative do
 large language models like GPT and T5 becomes feasible in production settings and typically take less wall time than the dimensionality reduction
 and clustering steps.
 
-The following models are implemented in `bertopic.representation`:
+The following models are implemented in `fast_bertopic.representation`:
 
 * `MaximalMarginalRelevance`
 * `PartOfSpeech`

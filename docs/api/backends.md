@@ -1,3 +1,3 @@
 # `Backends`
 
-::: bertopic.backend
+::: fast_bertopic.backend

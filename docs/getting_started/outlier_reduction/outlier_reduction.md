@@ -8,7 +8,7 @@ The main way to reduce your outliers in BERTopic is by using the `.reduce_outlie
 The following is a minimal example:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train your BERTopic model
 topic_model = BERTopic()
@@ -41,7 +41,7 @@ sure to calculate the `probabilities` beforehand by instantiating
 BERTopic with `calculate_probabilities=True`.
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train your BERTopic model and calculate the document-topic probabilities
 topic_model = BERTopic(calculate_probabilities=True)
@@ -58,7 +58,7 @@ to find the most frequent topic in each outlier document. You can use the
 `.approximate_distribution`.
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train your BERTopic model
 topic_model = BERTopic()
@@ -74,7 +74,7 @@ find the best matching c-TF-IDF topic representation using
 cosine similarity.
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train your BERTopic model
 topic_model = BERTopic()
@@ -89,7 +89,7 @@ Using the embeddings of each outlier documents, find the best
 matching topic embedding using cosine similarity.
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train your BERTopic model
 topic_model = BERTopic()
@@ -146,7 +146,7 @@ First, we train our model:
 
 ```python
 from umap import UMAP
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 from sentence_transformers import SentenceTransformer
 from sklearn.feature_extraction.text import CountVectorizer

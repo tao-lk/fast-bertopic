@@ -85,7 +85,7 @@ login()
 When you have logged in to your HuggingFace account, you can save and upload the model as follows:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train model
 topic_model = BERTopic().fit(my_docs)
@@ -134,7 +134,7 @@ The embedding model cannot always be saved using a non-pickle method if, for exa
 ```python
 # Define embedding model
 import openai
-from bertopic.backend import OpenAIBackend
+from fast_bertopic.backend import OpenAIBackend
 
 client = openai.OpenAI(api_key="sk-...")
 embedding_model = OpenAIBackend(client, "text-embedding-ada-002")

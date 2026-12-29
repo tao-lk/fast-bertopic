@@ -29,8 +29,8 @@ The `docs` variable contains the captions for each image in `images`. We can now
     Do note that it is better to pass the paths of the images instead of the images themselves as there is no need to keep all images in memory. When passing the paths of the images, they are only opened temporarily when they are needed.
 
 ```python
-from bertopic import BERTopic
-from bertopic.representation import VisualRepresentation
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import VisualRepresentation
 
 # Additional ways of representing a topic
 visual_model = VisualRepresentation()
@@ -81,7 +81,7 @@ HTML(df.to_html(formatters={'Visual_Aspect': image_formatter}, escape=False))
     to generate embeddings:
 
     ```python
-    from bertopic.backend import MultiModalBackend
+    from fast_bertopic.backend import MultiModalBackend
     model = MultiModalBackend('clip-ViT-B-32', batch_size=32)
 
     # Embed documents only
@@ -136,8 +136,8 @@ Next, we can run our pipeline:
 
 
 ```python
-from bertopic.representation import KeyBERTInspired, VisualRepresentation
-from bertopic.backend import MultiModalBackend
+from fast_bertopic.representation import KeyBERTInspired, VisualRepresentation
+from fast_bertopic.backend import MultiModalBackend
 
 # Image embedding model
 embedding_model = MultiModalBackend('clip-ViT-B-32', batch_size=32)
@@ -152,7 +152,7 @@ representation_model = {
 Using these models, we can run our pipeline:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 # Train our model with images only
 topic_model = BERTopic(embedding_model=embedding_model, representation_model=representation_model, min_topic_size=30)

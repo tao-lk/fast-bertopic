@@ -24,7 +24,7 @@ hierarchical topics:
 First, we train a basic BERTopic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))["data"]
@@ -327,7 +327,7 @@ plotting them on a 2D plane. To do so, we first need to calculate the hierarchic
 ```python
 from sklearn.datasets import fetch_20newsgroups
 from sentence_transformers import SentenceTransformer
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from umap import UMAP
 
 # Prepare embeddings

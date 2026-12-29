@@ -21,7 +21,7 @@ Before starting, it should be noted that you can pass the `CountVectorizer` befo
 minimize the size of the resulting `c-TF-IDF` matrix:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.feature_extraction.text import CountVectorizer
 
 # Train BERTopic with a custom CountVectorizer
@@ -33,7 +33,7 @@ topics, probs = topic_model.fit_transform(docs)
 Passing it after training allows you to fine-tune the topic representations by using `.update_topics()`:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.feature_extraction.text import CountVectorizer
 
 # Train a BERTopic model
@@ -58,7 +58,7 @@ on fine-tuning our topic representations after training our model.
 First, let's start with defining our documents and training our topic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 # Prepare documents
@@ -270,11 +270,11 @@ topic_model.update_topics(docs, vectorizer_model=vectorizer_model)
 
 ## **OnlineCountVectorizer**
 
-When using the online/incremental variant of BERTopic, we need a `CountVectorizer` than can incrementally update its representation. For that purpose, `OnlineCountVectorizer` was created that not only updates out-of-vocabulary words but also implements decay and cleaning functions to prevent the sparse bag-of-words matrix to become too large. It is a class that can be found in `bertopic.vectorizers` which extends `sklearn.feature_extraction.text.CountVectorizer`. In other words, you can use the exact same parameter in `OnlineCountVectorizer` as found in Scikit-Learn's `CountVectorizer`. We can use it as follows:
+When using the online/incremental variant of BERTopic, we need a `CountVectorizer` than can incrementally update its representation. For that purpose, `OnlineCountVectorizer` was created that not only updates out-of-vocabulary words but also implements decay and cleaning functions to prevent the sparse bag-of-words matrix to become too large. It is a class that can be found in `fast_bertopic.vectorizers` which extends `sklearn.feature_extraction.text.CountVectorizer`. In other words, you can use the exact same parameter in `OnlineCountVectorizer` as found in Scikit-Learn's `CountVectorizer`. We can use it as follows:
 
 ```python
-from bertopic import BERTopic
-from bertopic.vectorizers import OnlineCountVectorizer
+from fast_bertopic import BERTopic
+from fast_bertopic.vectorizers import OnlineCountVectorizer
 
 # Train BERTopic with a custom OnlineCountVectorizer
 vectorizer_model = OnlineCountVectorizer()

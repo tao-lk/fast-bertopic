@@ -40,7 +40,7 @@ As a default, BERTopic uses UMAP to perform its dimensionality reduction. To use
 we simply define it and pass it to BERTopic:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from umap import UMAP
 
 umap_model = UMAP(n_neighbors=15, n_components=5, min_dist=0.0, metric='cosine')
@@ -55,7 +55,7 @@ inference. To use PCA, we can simply import it from `sklearn` and pass it to the
 
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.decomposition import PCA
 
 dim_model = PCA(n_components=5)
@@ -76,7 +76,7 @@ but any model can be used as long as it has both a `.fit()` and `.transform()` m
 
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.decomposition import TruncatedSVD
 
 dim_model = TruncatedSVD(n_components=5)
@@ -89,7 +89,7 @@ Although the original UMAP implementation is an amazing technique, it may have d
 we can use [cuML](https://rapids.ai/start.html#rapids-release-selector) to speed up UMAP through GPU acceleration:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from cuml.manifold import UMAP
 
 umap_model = UMAP(n_components=5, n_neighbors=15, min_dist=0.0)
@@ -102,13 +102,13 @@ topic_model = BERTopic(umap_model=umap_model)
     **For CUDA 12:**
     ```bash
     !pip install cuml-cu12
-    !pip install bertopic
+    !pip install fast-bertopic
     ```
 
     **For CUDA 13:**
     ```bash
     !pip install cuml-cu13
-    !pip install bertopic
+    !pip install fast-bertopic
     ```
 
     !!! warning
@@ -123,8 +123,8 @@ topic_model = BERTopic(umap_model=umap_model)
 Although BERTopic applies dimensionality reduction as a default in its pipeline, this is a step that you might want to skip. We generate an "empty" model that simply returns the data pass it to:
 
 ```python
-from bertopic import BERTopic
-from bertopic.dimensionality import BaseDimensionalityReduction
+from fast_bertopic import BERTopic
+from fast_bertopic.dimensionality import BaseDimensionalityReduction
 
 # Fit BERTopic without actually performing any dimensionality reduction
 empty_dimensionality_model = BaseDimensionalityReduction()

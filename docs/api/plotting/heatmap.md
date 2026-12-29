@@ -1,3 +1,3 @@
 # `Heatmap`
 
-::: bertopic.plotting._heatmap.visualize_heatmap
+::: fast_bertopic.plotting._heatmap.visualize_heatmap

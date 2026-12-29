@@ -18,7 +18,7 @@ To demonstrate hierarchical topic modeling with BERTopic, we use the 20 Newsgrou
 First, we train a basic BERTopic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))["data"]
@@ -45,7 +45,7 @@ linkage function yourself, including the distance function that you would like t
 
 ```python
 from scipy.cluster import hierarchy as sch
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 topic_model = BERTopic()
 topics, probs = topic_model.fit_transform(docs)
 

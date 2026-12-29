@@ -1,27 +1,32 @@
 ## **Installation**
 
-Installation, with sentence-transformers, can be done using [pypi](https://pypi.org/project/bertopic/):
+Installation can be done using [pypi](https://pypi.org/project/fast-bertopic/):
 
 ```bash
-pip install bertopic
+pip install fast-bertopic
 ```
 
-You may want to install more depending on the transformers and language backends that you will be using.
-The possible installations are:
+The base installation includes the topic modeling core. Install optional extras as needed:
 
 ```bash
-# Choose an embedding backend
-pip install bertopic[flair, gensim, spacy, use]
+# SentenceTransformers and Plotly
+pip install fast-bertopic[embedding,plotting]
+
+# Choose another embedding backend
+pip install fast-bertopic[flair, gensim, spacy, use]
+
+# Text generation and zero-shot classification
+pip install fast-bertopic[transformers]
 
 # Topic modeling with images
-pip install bertopic[vision]
+pip install fast-bertopic[vision]
 ```
 
 ## **Quick Start**
 We start by extracting topics from the well-known 20 newsgroups dataset which is comprised of English documents:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 docs = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))['data']
@@ -83,7 +88,7 @@ Think! It is the SCSI card doing...	    49     49_windows_drive_dos_file	windows
 In BERTopic, there are a number of different [topic representations](https://tao-lk.github.io/fast-bertopic/getting_started/representation/representation.html) that we can choose from. They are all quite different from one another and give interesting perspectives and variations of topic representations. A great start is `KeyBERTInspired`, which for many users increases the coherence and reduces stopwords from the resulting topic representations:
 
 ```python
-from bertopic.representation import KeyBERTInspired
+from fast_bertopic.representation import KeyBERTInspired
 
 # Fine-tune your topic representations
 representation_model = KeyBERTInspired()
@@ -94,7 +99,7 @@ However, you might want to use something more powerful to describe your clusters
 
 ```python
 import openai
-from bertopic.representation import OpenAI
+from fast_bertopic.representation import OpenAI
 
 # Fine-tune topic representations with GPT
 client = openai.OpenAI(api_key="sk-...")

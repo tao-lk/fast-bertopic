@@ -41,7 +41,7 @@ As a default, BERTopic uses HDBSCAN to perform its clustering. To use a HDBSCAN 
 we simply define it and pass it to BERTopic:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from hdbscan import HDBSCAN
 
 hdbscan_model = HDBSCAN(min_cluster_size=15, metric='euclidean', cluster_selection_method='eom', prediction_data=True)
@@ -60,7 +60,7 @@ the `vectorizer_model=CountVectorizer(stop_words="english")` helps quite a bit t
 Having said that, using k-Means is quite straightforward:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.cluster import KMeans
 
 cluster_model = KMeans(n_clusters=50)
@@ -81,7 +81,7 @@ Here, we will demonstrate Agglomerative Clustering:
 
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.cluster import AgglomerativeClustering
 
 cluster_model = AgglomerativeClustering(n_clusters=50)
@@ -95,7 +95,7 @@ Although the original HDBSCAN implementation is an amazing technique, it may hav
 we can use [cuML](https://rapids.ai/start.html#rapids-release-selector) to speed up HDBSCAN through GPU acceleration:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from cuml.cluster import HDBSCAN
 
 hdbscan_model = HDBSCAN(min_samples=10, gen_min_span_tree=True, prediction_data=True)
@@ -115,13 +115,13 @@ The great thing about using cuML's HDBSCAN implementation is that it supports ma
     **For CUDA 12:**
     ```bash
     !pip install cuml-cu12
-    !pip install bertopic
+    !pip install fast-bertopic
     ```
 
     **For CUDA 13:**
     ```bash
     !pip install cuml-cu13
-    !pip install bertopic
+    !pip install fast-bertopic
     ```
 
     !!! warning

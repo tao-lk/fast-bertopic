@@ -1,6 +1,6 @@
 import copy
 import pytest
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 import importlib.util
 
 

@@ -1,3 +1,3 @@
 # `Hierarchy`
 
-::: bertopic.plotting._hierarchy.visualize_hierarchy
+::: fast_bertopic.plotting._hierarchy.visualize_hierarchy

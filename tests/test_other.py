@@ -1,5 +1,5 @@
-from bertopic import BERTopic
-from bertopic.dimensionality import BaseDimensionalityReduction
+from fast_bertopic import BERTopic
+from fast_bertopic.dimensionality import BaseDimensionalityReduction
 
 try:
     from plotly.graph_objects import Figure

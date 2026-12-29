@@ -1,6 +1,6 @@
 import copy
 import pytest
-from bertopic.vectorizers import OnlineCountVectorizer
+from fast_bertopic.vectorizers import OnlineCountVectorizer
 
 
 @pytest.mark.parametrize(

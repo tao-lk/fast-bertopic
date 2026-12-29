@@ -1,3 +1,3 @@
 # `Plotting`
 
-::: bertopic.plotting
+::: fast_bertopic.plotting

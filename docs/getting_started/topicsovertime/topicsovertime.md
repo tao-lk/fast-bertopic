@@ -48,7 +48,7 @@ tweets = trump.text.to_list()
 Then, we need to extract the global topic representations by simply creating and training a BERTopic model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 
 topic_model = BERTopic(verbose=True)
 topics, probs = topic_model.fit_transform(tweets)

@@ -2,19 +2,20 @@ import copy
 import pytest
 from umap import UMAP
 from hdbscan import HDBSCAN
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
-from sentence_transformers import SentenceTransformer
 from sklearn.cluster import KMeans, MiniBatchKMeans
 from sklearn.decomposition import PCA
-from bertopic.vectorizers import OnlineCountVectorizer
-from bertopic.representation import KeyBERTInspired, MaximalMarginalRelevance
-from bertopic.dimensionality import BaseDimensionalityReduction
+from fast_bertopic.vectorizers import OnlineCountVectorizer
+from fast_bertopic.representation import KeyBERTInspired, MaximalMarginalRelevance
+from fast_bertopic.dimensionality import BaseDimensionalityReduction
 from sklearn.linear_model import LogisticRegression
 
 
 @pytest.fixture(scope="session")
 def embedding_model():
+    from sentence_transformers import SentenceTransformer
+
     model = SentenceTransformer("all-MiniLM-L6-v2")
     return model
 

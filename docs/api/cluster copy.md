@@ -1,3 +1,3 @@
 # `BaseCluster`
 
-::: bertopic.cluster._base.BaseCluster
+::: fast_bertopic.cluster._base.BaseCluster

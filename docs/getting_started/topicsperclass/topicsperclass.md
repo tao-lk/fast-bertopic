@@ -15,7 +15,7 @@ To do so, we use the 20 Newsgroups dataset to see how the topics that we uncover
 First, let's prepare the data:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.datasets import fetch_20newsgroups
 
 data = fetch_20newsgroups(subset='all',  remove=('headers', 'footers', 'quotes'))

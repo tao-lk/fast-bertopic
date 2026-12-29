@@ -15,7 +15,7 @@ our documents. Personally, I have found almost no disadvantages to using the `Co
 it is something I would strongly advise to try out:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.feature_extraction.text import CountVectorizer
 
 vectorizer_model = CountVectorizer(stop_words="english")
@@ -25,8 +25,8 @@ topic_model = BERTopic(vectorizer_model=vectorizer_model)
 We can also use the `ClassTfidfTransformer` to reduce the impact of frequent words. The end result is very similar to explicitly removing stopwords but this process does this automatically:
 
 ```python
-from bertopic import BERTopic
-from bertopic.vectorizers import ClassTfidfTransformer
+from fast_bertopic import BERTopic
+from fast_bertopic.vectorizers import ClassTfidfTransformer
 
 ctfidf_model = ClassTfidfTransformer(reduce_frequent_words=True)
 topic_model = BERTopic(ctfidf_model=ctfidf_model)
@@ -35,8 +35,8 @@ topic_model = BERTopic(ctfidf_model=ctfidf_model)
 Lastly, we can use a KeyBERT-Inspired model to reduce the appearance of stop words. This also often improves the topic representation:
 
 ```python
-from bertopic.representation import KeyBERTInspired
-from bertopic import BERTopic
+from fast_bertopic.representation import KeyBERTInspired
+from fast_bertopic import BERTopic
 
 # Create your representation model
 representation_model = KeyBERTInspired()
@@ -47,7 +47,7 @@ topic_model = BERTopic(representation_model=representation_model)
 
 ## **Diversify topic representation**
 After having calculated our top *n* words per topic there might be many words that essentially
-mean the same thing. As a little bonus, we can use `bertopic.representation.MaximalMarginalRelevance` in BERTopic to
+mean the same thing. As a little bonus, we can use `fast_bertopic.representation.MaximalMarginalRelevance` in BERTopic to
 diversify words in each topic such that we limit the number of duplicate words we find in each topic.
 This is done using an algorithm called Maximal Marginal Relevance which compares word embeddings
 with the topic embedding.
@@ -55,8 +55,8 @@ with the topic embedding.
 We do this by specifying a value between 0 and 1, with 0 being not at all diverse and 1 being completely diverse:
 
 ```python
-from bertopic import BERTopic
-from bertopic.representation import MaximalMarginalRelevance
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import MaximalMarginalRelevance
 
 representation_model = MaximalMarginalRelevance(diversity=0.2)
 topic_model = BERTopic(representation_model=representation_model)
@@ -65,8 +65,8 @@ topic_model = BERTopic(representation_model=representation_model)
 Since MMR is using word embeddings to diversify the topic representations, it is necessary to pass the embedding model to BERTopic if you are using pre-computed embeddings:
 
 ```python
-from bertopic import BERTopic
-from bertopic.representation import MaximalMarginalRelevance
+from fast_bertopic import BERTopic
+from fast_bertopic.representation import MaximalMarginalRelevance
 from sentence_transformers import SentenceTransformer
 
 sentence_model = SentenceTransformer("all-MiniLM-L6-v2")
@@ -118,7 +118,7 @@ and use that as a starting point. This can speed up the dimensionality reduction
 ```python
 import numpy as np
 from umap import UMAP
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.decomposition import PCA
 
 
@@ -155,7 +155,7 @@ You can use [cuML](https://rapids.ai/start.html#rapids-release-selector) to spee
 UMAP and HDBSCAN through GPU acceleration:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from cuml.cluster import HDBSCAN
 from cuml.manifold import UMAP
 
@@ -186,13 +186,13 @@ embeddings = normalize(embeddings)
     **For CUDA 12:**
     ```bash
     !pip install cuml-cu12
-    !pip install bertopic
+    !pip install fast-bertopic
     ```
 
     **For CUDA 13:**
     ```bash
     !pip install cuml-cu13
-    !pip install bertopic
+    !pip install fast-bertopic
     ```
 
     !!! warning
@@ -210,7 +210,7 @@ The default embedding model in BERTopic is one of the amazing sentence-transform
 Fortunately, it is possible to install BERTopic without `sentence-transformers`, `UMAP`, `HDBSCAN` and/or `plotly`. This can be to reduce your docker images for inference or when you do not use `pytorch` but for instance [Model2Vec](https://github.com/MinishLab/model2vec) instead. The installation can be done as follows:
 
 ```bash
-pip install --no-deps bertopic
+pip install --no-deps fast-bertopic
 pip install --upgrade numpy pandas scikit-learn tqdm pyyaml
 ```
 
@@ -221,7 +221,7 @@ This installs a bare-bones version of BERTopic. If you want to use UMAP and Mode
 Then, you can BERTopic without needing to have a GPU:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from model2vec import StaticModel
 
 # Model2Vec
@@ -280,9 +280,9 @@ This example will go into the former, using the same embedding model across two 
 
 ```python
 from datasets import load_dataset
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sentence_transformers import SentenceTransformer
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from umap import UMAP
 
 # The same embedding model needs to be used for both topic models
@@ -433,7 +433,7 @@ embeddings = np.array(embeddings)
 Finally, we can fit BERTopic the way we are used to, with documents and embeddings:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import CountVectorizer
 
@@ -493,7 +493,7 @@ vocabulary = list(set(vocabulary))
 Then, we pass our `vocabulary` to BERTopic and train the model:
 
 ```python
-from bertopic import BERTopic
+from fast_bertopic import BERTopic
 from sklearn.feature_extraction.text import CountVectorizer
 
 vectorizer_model= CountVectorizer(vocabulary=vocabulary)

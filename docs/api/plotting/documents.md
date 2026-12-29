@@ -1,3 +1,3 @@
 # `Documents`
 
-::: bertopic.plotting._documents.visualize_documents
+::: fast_bertopic.plotting._documents.visualize_documents

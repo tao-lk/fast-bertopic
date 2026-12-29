@@ -1,3 +1,3 @@
 # `Representations`
 
-::: bertopic.representation
+::: fast_bertopic.representation

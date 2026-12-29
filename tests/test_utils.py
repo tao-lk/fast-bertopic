@@ -2,7 +2,7 @@ import pytest
 import logging
 import numpy as np
 from typing import List
-from bertopic._utils import (
+from fast_bertopic._utils import (
     check_documents_type,
     check_embeddings_shape,
     MyLogger,

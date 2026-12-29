@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fast-bertopic"
-version = "0.0.1"
+version = "0.0.2"
 description = "Rust-accelerated BERTopic-compatible topic modeling with matching public APIs and numerical results."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.8"
 authors = [
-    { name = "Kathy", email = "15682528829@163.com" },
+    { name = "洛卡", email = "15682528829@163.com" },
 ]
 keywords = [
     "nlp",
@@ -41,20 +41,18 @@ dependencies = [
     "umap-learn>=0.5.0",
     "numpy>=1.20.0",
     "pandas>=1.1.5",
-    "plotly>=4.7.0",
     "scikit-learn>=1.0",
-    "sentence-transformers>=0.4.1",
     "tqdm>=4.41.1",
-    "llvmlite>0.36.0"  # To prevent conflicts with `uv` dependency manager
 ]
 
 [project.optional-dependencies]
 datamap = [
     "datamapplot>=0.1",
     "matplotlib>=3.8",
+    "plotly>=4.7.0",
 ]
 dev = [
-    "fast-bertopic[docs,test]",
+    "fast-bertopic[docs,embedding,plotting,test]",
 ]
 docs = [
     "mkdocs==1.5.3",
@@ -62,16 +60,20 @@ docs = [
     "mkdocstrings-python==1.10.0",
     "mkdocstrings==0.24.3",
 ]
+embedding = [
+    "sentence-transformers>=0.4.1",
+]
 fastembed = [
     "fastembed>=0.6.0",
 ]
 flair = [
     "flair>=0.7",
-    "torch>=1.4.0",
-    "transformers>=3.5.1",
 ]
 gensim = [
     "gensim>=4.0.0",
+]
+plotting = [
+    "plotly>=4.7.0",
 ]
 spacy = [
     "spacy>=3.0.1",
@@ -81,14 +83,18 @@ test = [
     "pytest-cov>=2.6.1",
     "ruff~=0.14.0",
 ]
+transformers = [
+    "torch>=1.4.0",
+    "transformers>=3.5.1",
+]
 use = [
     "tensorflow",
     "tensorflow_hub",
     "tensorflow_text",
 ]
 vision = [
-    "accelerate>=0.19.0", # To prevent "cannot import name 'PartialState' from 'accelerate'"
     "Pillow>=9.2.0",
+    "sentence-transformers>=0.4.1",
 ]
 
 [project.urls]
@@ -99,11 +105,11 @@ Issues = "https://github.com/tao-lk/fast-bertopic/issues"
 Repository = "https://github.com/tao-lk/fast-bertopic.git"
 
 [tool.setuptools.packages.find]
-include = ["bertopic*"]
+include = ["fast_bertopic*"]
 exclude = ["tests"]
 
 [tool.setuptools.package-data]
-bertopic = ["_core*.pyd", "_core*.so"]
+fast_bertopic = ["_core*.pyd", "_core*.so"]
 
 [tool.ruff]
 line-length = 120

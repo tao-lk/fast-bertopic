@@ -1,3 +1,3 @@
 # `Topics`
 
-::: bertopic.plotting._topics.visualize_topics
+::: fast_bertopic.plotting._topics.visualize_topics
