@@ -1,4 +1,6 @@
 mod approx;
+mod ctfidf;
+mod hdbscan_tree;
 mod probability;
 
 use pyo3::prelude::*;
@@ -7,6 +9,13 @@ use pyo3::prelude::*;
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(probability::membership_vectors_range, m)?)?;
     m.add_function(wrap_pyfunction!(approx::approximate_distribution, m)?)?;
+    m.add_function(wrap_pyfunction!(ctfidf::ctfidf_fit, m)?)?;
+    m.add_function(wrap_pyfunction!(ctfidf::ctfidf_transform, m)?)?;
+    m.add_function(wrap_pyfunction!(hdbscan_tree::hdbscan_tree, m)?)?;
+    m.add_function(wrap_pyfunction!(
+        hdbscan_tree::hdbscan_outlier_scores,
+        m
+    )?)?;
     m.add_class::<approx::ApproximateEngine>()?;
     Ok(())
 }

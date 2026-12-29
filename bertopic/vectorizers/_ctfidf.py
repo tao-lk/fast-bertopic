@@ -6,6 +6,17 @@ import numpy as np
 import scipy.sparse as sp
 
 
+def _core_module():
+    try:
+        from bertopic import _core
+
+        if hasattr(_core, "ctfidf_fit") and hasattr(_core, "ctfidf_transform"):
+            return _core
+    except Exception:
+        return None
+    return None
+
+
 class ClassTfidfTransformer(TfidfTransformer):
     """A Class-based TF-IDF procedure using scikit-learns TfidfTransformer as a base.
 
@@ -65,25 +76,48 @@ class ClassTfidfTransformer(TfidfTransformer):
 
         if self.use_idf:
             _, n_features = X.shape
-
-            # Calculate the frequency of words across all classes
-            df = np.squeeze(np.asarray(X.sum(axis=0)))
-
-            # Calculate the average number of samples as regularization
-            avg_nr_samples = int(X.sum(axis=1).mean())
-
-            # BM25-inspired weighting procedure
-            if self.bm25_weighting:
-                idf = np.log(1 + ((avg_nr_samples - df + 0.5) / (df + 0.5)))
-
-            # Divide the average number of samples by the word frequency
-            # +1 is added to force values to be positive
+            core = _core_module()
+            if core is not None and sp.issparse(X) and X.format == "csr":
+                n_rows = X.shape[0]
+                data = np.ascontiguousarray(X.data, dtype=np.float64)
+                indices = np.ascontiguousarray(X.indices, dtype=np.int32)
+                indptr = np.ascontiguousarray(X.indptr, dtype=np.int32)
+                mult = (
+                    None
+                    if multiplier is None
+                    else np.ascontiguousarray(multiplier, dtype=np.float64)
+                )
+                idf = np.asarray(
+                    core.ctfidf_fit(
+                        data,
+                        indices,
+                        indptr,
+                        int(n_rows),
+                        int(n_features),
+                        bool(self.bm25_weighting),
+                        mult,
+                    ),
+                    dtype=np.float64,
+                )
             else:
-                idf = np.log((avg_nr_samples / df) + 1)
+                # Calculate the frequency of words across all classes
+                df = np.squeeze(np.asarray(X.sum(axis=0)))
 
-            # Multiplier to increase/decrease certain idf scores
-            if multiplier is not None:
-                idf = idf * multiplier
+                # Calculate the average number of samples as regularization
+                avg_nr_samples = int(X.sum(axis=1).mean())
+
+                # BM25-inspired weighting procedure
+                if self.bm25_weighting:
+                    idf = np.log(1 + ((avg_nr_samples - df + 0.5) / (df + 0.5)))
+
+                # Divide the average number of samples by the word frequency
+                # +1 is added to force values to be positive
+                else:
+                    idf = np.log((avg_nr_samples / df) + 1)
+
+                # Multiplier to increase/decrease certain idf scores
+                if multiplier is not None:
+                    idf = idf * multiplier
 
             self._idf_diag = sp.diags(
                 idf,
@@ -105,6 +139,35 @@ class ClassTfidfTransformer(TfidfTransformer):
             X (sparse matrix): A c-TF-IDF matrix
         """
         if self.use_idf:
+            core = _core_module()
+            if (
+                core is not None
+                and sp.issparse(X)
+                and X.format == "csr"
+                and hasattr(self, "_idf_diag")
+                and self._idf_diag.shape == (X.shape[1], X.shape[1])
+                and self._idf_diag.data.size == X.shape[1]
+            ):
+                idf = np.ascontiguousarray(self._idf_diag.data, dtype=np.float64)
+                data = np.ascontiguousarray(X.data, dtype=np.float64)
+                indices = np.ascontiguousarray(X.indices, dtype=np.int32)
+                indptr = np.ascontiguousarray(X.indptr, dtype=np.int32)
+                out_data, out_indices = core.ctfidf_transform(
+                    data,
+                    indices,
+                    indptr,
+                    int(X.shape[0]),
+                    int(X.shape[1]),
+                    idf,
+                    bool(self.reduce_frequent_words),
+                )
+                out_data = np.asarray(out_data, dtype=np.float64)
+                out_indices = np.asarray(out_indices, dtype=np.int32)
+                return sp.csr_matrix(
+                    (out_data, out_indices, X.indptr.copy()),
+                    shape=X.shape,
+                )
+
             X = normalize(X, axis=1, norm="l1", copy=False)
 
             if self.reduce_frequent_words:

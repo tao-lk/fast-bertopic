@@ -157,3 +157,106 @@ def test_streaming_chunk_size_does_not_change_results(monkeypatch):
             assert np.array_equal(left, right)
     monkeypatch.delenv("BERTOPIC_APPROX_MEMORY_LIMIT", raising=False)
     monkeypatch.delenv("BERTOPIC_APPROX_CHUNK", raising=False)
+
+
+def test_rust_hdbscan_tree_matches_original_exactly():
+    from sklearn.datasets import make_blobs
+
+    from bertopic.cluster import _rust_hdbscan as rust_hdbscan
+    import hdbscan.hdbscan_ as hdbscan_module
+
+    data, _ = make_blobs(
+        n_samples=160,
+        centers=4,
+        n_features=5,
+        random_state=3,
+        cluster_std=0.8,
+    )
+    data = np.ascontiguousarray(data, dtype=np.float64)
+    linkage, _ = hdbscan_module._hdbscan_boruvka_kdtree(
+        data,
+        min_samples=5,
+        alpha=1.0,
+        metric="euclidean",
+        p=2,
+        leaf_size=40,
+        approx_min_span_tree=True,
+        gen_min_span_tree=False,
+        core_dist_n_jobs=4,
+    )
+    original = rust_hdbscan._original_tree_to_labels
+    cases = [
+        dict(min_cluster_size=5, cluster_selection_method="eom"),
+        dict(
+            min_cluster_size=5,
+            cluster_selection_method="eom",
+            allow_single_cluster=True,
+        ),
+        dict(min_cluster_size=5, cluster_selection_method="leaf"),
+        dict(
+            min_cluster_size=5,
+            cluster_selection_method="eom",
+            cluster_selection_epsilon=0.15,
+        ),
+        dict(
+            min_cluster_size=5,
+            cluster_selection_method="eom",
+            match_reference_implementation=True,
+        ),
+        dict(min_cluster_size=5, cluster_selection_method="eom", max_cluster_size=30),
+        dict(
+            min_cluster_size=5,
+            cluster_selection_method="eom",
+            cluster_selection_epsilon_max=0.8,
+        ),
+    ]
+    for settings in cases:
+        expected = original(data, linkage, **settings)
+        actual = rust_hdbscan._tree_to_labels(data, linkage, **settings)
+        assert np.array_equal(expected[0], actual[0])
+        assert np.array_equal(expected[1], actual[1])
+        assert np.array_equal(expected[2], actual[2])
+        for field in ["parent", "child", "lambda_val", "child_size"]:
+            assert np.array_equal(expected[3][field], actual[3][field])
+    condensed = rust_hdbscan._tree_to_labels(data, linkage, min_cluster_size=5)[3]
+    assert np.array_equal(
+        rust_hdbscan._original_outlier_scores(condensed),
+        rust_hdbscan._outlier_scores(condensed),
+    )
+
+
+def test_rust_ctfidf_matches_python_path_exactly(monkeypatch):
+    import scipy.sparse as sp
+
+    import bertopic.vectorizers._ctfidf as ctfidf_module
+    from bertopic.vectorizers import ClassTfidfTransformer
+
+    rng = np.random.default_rng(23)
+    n_rows, n_cols, nnz = 12, 140, 900
+    rows = rng.integers(0, n_rows, size=nnz)
+    cols = rng.integers(0, n_cols, size=nnz)
+    values = rng.integers(1, 6, size=nnz).astype(np.int64)
+    matrix = sp.csr_matrix((values, (rows, cols)), shape=(n_rows, n_cols))
+    matrix.sum_duplicates()
+    multiplier = rng.random(n_cols)
+    for bm25 in [False, True]:
+        for reduce in [False, True]:
+            for use_multiplier in [False, True]:
+                rust_model = ClassTfidfTransformer(
+                    bm25_weighting=bm25,
+                    reduce_frequent_words=reduce,
+                )
+                rust_model.fit(matrix, multiplier=multiplier if use_multiplier else None)
+                rust_result = rust_model.transform(matrix.copy())
+                with monkeypatch.context() as context:
+                    context.setattr(ctfidf_module, "_core_module", lambda: None)
+                    python_model = ClassTfidfTransformer(
+                        bm25_weighting=bm25,
+                        reduce_frequent_words=reduce,
+                    )
+                    python_model.fit(matrix, multiplier=multiplier if use_multiplier else None)
+                    python_result = python_model.transform(matrix.copy())
+                assert np.array_equal(rust_model._idf_diag.data, python_model._idf_diag.data)
+                assert np.array_equal(rust_result.indptr, python_result.indptr)
+                assert np.array_equal(rust_result.indices, python_result.indices)
+                assert np.array_equal(rust_result.data, python_result.data)
