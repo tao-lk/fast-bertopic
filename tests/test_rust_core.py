@@ -330,6 +330,24 @@ def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch)
     monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
 
 
+def test_umap_memory_limit_uses_half_of_available_memory(monkeypatch):
+    from bertopic.dimensionality import _rust_umap
+
+    monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
+    monkeypatch.setattr(
+        _rust_umap,
+        "_available_memory_bytes",
+        lambda: 8 * 1024 * 1024 * 1024,
+    )
+    assert _rust_umap.umap_memory_limit_bytes() == 4 * 1024 * 1024 * 1024
+    monkeypatch.setattr(
+        _rust_umap,
+        "_available_memory_bytes",
+        lambda: 100 * 1024 * 1024,
+    )
+    assert _rust_umap.umap_memory_limit_bytes() == 64 * 1024 * 1024
+
+
 def test_umap_fit_chunked_distances_matches_in_memory(monkeypatch):
     rng = np.random.default_rng(37)
     matrix = rng.normal(size=(120, 8)).astype(np.float32)

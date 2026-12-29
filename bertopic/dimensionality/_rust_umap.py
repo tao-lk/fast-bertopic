@@ -56,7 +56,7 @@ def umap_memory_limit_bytes() -> int:
         return configured
     available = _available_memory_bytes()
     if available:
-        return max(64 * 1024 * 1024, int(available * 0.25))
+        return max(64 * 1024 * 1024, int(available * 0.5))
     return 1024 * 1024 * 1024
 
 
