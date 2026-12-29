@@ -77,6 +77,82 @@ pub fn umap_pairwise_cosine_f32<'py>(
 }
 
 #[pyfunction]
+pub fn umap_pairwise_cosine_rows_f32<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray2<'py, f32>,
+    row_start: usize,
+    row_end: usize,
+) -> PyResult<Bound<'py, PyArray2<f32>>> {
+    let shape = x.shape();
+    let n = shape[0];
+    let d = shape[1];
+    if row_start > row_end || row_end > n {
+        return Err(pyo3::exceptions::PyValueError::new_err(
+            "invalid row range",
+        ));
+    }
+    let rows = row_end - row_start;
+    let xs = x.as_slice()?;
+    let output = PyArray2::<f32>::zeros_bound(py, [rows, n], false);
+    if rows == 0 || n == 0 {
+        return Ok(output);
+    }
+    {
+        let out = unsafe { output.as_slice_mut()? };
+        let ptr = out.as_mut_ptr() as usize;
+        (0..rows).into_par_iter().for_each(move |r| {
+            let i = row_start + r;
+            let xi = &xs[i * d..(i + 1) * d];
+            for j in 0..n {
+                let value = cosine_f32(xi, &xs[j * d..(j + 1) * d]);
+                unsafe {
+                    *(ptr as *mut f32).add(r * n + j) = value;
+                }
+            }
+        });
+    }
+    Ok(output)
+}
+
+#[pyfunction]
+pub fn umap_pairwise_cosine_rows_f64<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray2<'py, f64>,
+    row_start: usize,
+    row_end: usize,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    let shape = x.shape();
+    let n = shape[0];
+    let d = shape[1];
+    if row_start > row_end || row_end > n {
+        return Err(pyo3::exceptions::PyValueError::new_err(
+            "invalid row range",
+        ));
+    }
+    let rows = row_end - row_start;
+    let xs = x.as_slice()?;
+    let output = PyArray2::<f64>::zeros_bound(py, [rows, n], false);
+    if rows == 0 || n == 0 {
+        return Ok(output);
+    }
+    {
+        let out = unsafe { output.as_slice_mut()? };
+        let ptr = out.as_mut_ptr() as usize;
+        (0..rows).into_par_iter().for_each(move |r| {
+            let i = row_start + r;
+            let xi = &xs[i * d..(i + 1) * d];
+            for j in 0..n {
+                let value = cosine_f64(xi, &xs[j * d..(j + 1) * d]);
+                unsafe {
+                    *(ptr as *mut f64).add(r * n + j) = value;
+                }
+            }
+        });
+    }
+    Ok(output)
+}
+
+#[pyfunction]
 pub fn umap_pairwise_cosine_f64<'py>(
     py: Python<'py>,
     x: PyReadonlyArray2<'py, f64>,

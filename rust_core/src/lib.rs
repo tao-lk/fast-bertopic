@@ -18,7 +18,9 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m
     )?)?;
     m.add_function(wrap_pyfunction!(umap::umap_pairwise_cosine_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(umap::umap_pairwise_cosine_rows_f32, m)?)?;
     m.add_function(wrap_pyfunction!(umap::umap_pairwise_cosine_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(umap::umap_pairwise_cosine_rows_f64, m)?)?;
     m.add_class::<approx::ApproximateEngine>()?;
     Ok(())
 }

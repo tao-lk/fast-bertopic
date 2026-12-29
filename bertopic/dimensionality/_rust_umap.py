@@ -2,24 +2,117 @@
 
 from __future__ import annotations
 
+import atexit
 import os
+import tempfile
+import weakref
 
 import numpy as np
 
 _original_pairwise_distances = None
+_temp_paths: set[str] = set()
 
 
-def _core_module():
+def _remove_temp_file(path: str) -> None:
     try:
-        from bertopic import _core
+        os.remove(path)
+    except OSError:
+        pass
+    finally:
+        _temp_paths.discard(path)
 
-        if hasattr(_core, "umap_pairwise_cosine_f32") and hasattr(
-            _core, "umap_pairwise_cosine_f64"
-        ):
-            return _core
+
+def _cleanup_temp_files() -> None:
+    for path in list(_temp_paths):
+        _remove_temp_file(path)
+
+
+atexit.register(_cleanup_temp_files)
+
+
+def _positive_int_env(name: str):
+    value = os.environ.get(name)
+    if not value:
+        return None
+    try:
+        parsed = int(value)
+    except ValueError:
+        return None
+    return parsed if parsed > 0 else None
+
+
+def _available_memory_bytes():
+    try:
+        from bertopic.cluster._rust_probability import _available_memory_bytes as available
+
+        return available()
     except Exception:
         return None
-    return None
+
+
+def umap_memory_limit_bytes() -> int:
+    configured = _positive_int_env("BERTOPIC_UMAP_MEMORY_LIMIT")
+    if configured:
+        return configured
+    available = _available_memory_bytes()
+    if available:
+        return max(64 * 1024 * 1024, int(available * 0.25))
+    return 1024 * 1024 * 1024
+
+
+def _stream_pairwise(array, core, kind, itemsize, limit):
+    n = int(array.shape[0])
+    if n == 0:
+        return np.empty((0, 0), dtype=array.dtype)
+    chunk_limit = _positive_int_env("BERTOPIC_UMAP_CHUNK_BYTES")
+    if chunk_limit is None:
+        chunk_limit = max(itemsize * n, min(64 * 1024 * 1024, max(1, limit // 4)))
+    row_bytes = max(1, n * itemsize)
+    chunk_rows = max(1, min(n, chunk_limit // row_bytes))
+    row_kernel = (
+        core.umap_pairwise_cosine_rows_f32
+        if kind == "f32"
+        else core.umap_pairwise_cosine_rows_f64
+    )
+    fd, path = tempfile.mkstemp(prefix="bertopic_umap_", suffix=".npy")
+    os.close(fd)
+    _temp_paths.add(path)
+    try:
+        with open(path, "wb") as handle:
+            np.lib.format.write_array_header_1_0(
+                handle,
+                {
+                    "descr": np.dtype(array.dtype).str,
+                    "fortran_order": False,
+                    "shape": (n, n),
+                },
+            )
+            for start in range(0, n, chunk_rows):
+                end = min(n, start + chunk_rows)
+                block = row_kernel(array, start, end)
+                block.tofile(handle)
+        matrix = np.lib.format.open_memmap(path, mode="r+")
+        weakref.finalize(matrix, _remove_temp_file, path)
+        return matrix
+    except Exception:
+        _remove_temp_file(path)
+        raise
+
+
+def _cosine_matrix(array, core, kind):
+    limit = umap_memory_limit_bytes()
+    n = int(array.shape[0])
+    itemsize = array.dtype.itemsize
+    output_bytes = n * n * itemsize
+    needs_copy = not array.flags.c_contiguous
+    input_bytes = n * int(array.shape[1]) * itemsize if needs_copy else 0
+    if output_bytes > limit or output_bytes + input_bytes > limit:
+        contiguous = np.ascontiguousarray(array, dtype=array.dtype)
+        return _stream_pairwise(contiguous, core, kind, itemsize, limit)
+    contiguous = np.ascontiguousarray(array, dtype=array.dtype)
+    if kind == "f32":
+        return core.umap_pairwise_cosine_f32(contiguous)
+    return core.umap_pairwise_cosine_f64(contiguous)
 
 
 def install() -> bool:
@@ -62,13 +155,9 @@ def install() -> bool:
                         **kwds,
                     )
                 if array.dtype == np.float32:
-                    return core.umap_pairwise_cosine_f32(
-                        np.ascontiguousarray(array, dtype=np.float32)
-                    )
+                    return _cosine_matrix(array, core, "f32")
                 if array.dtype == np.float64:
-                    return core.umap_pairwise_cosine_f64(
-                        np.ascontiguousarray(array, dtype=np.float64)
-                    )
+                    return _cosine_matrix(array, core, "f64")
         return original(
             X,
             Y,
@@ -81,3 +170,19 @@ def install() -> bool:
     umap_module.pairwise_distances = _pairwise_distances
     _original_pairwise_distances = original
     return True
+
+
+def _core_module():
+    try:
+        from bertopic import _core
+
+        if (
+            hasattr(_core, "umap_pairwise_cosine_f32")
+            and hasattr(_core, "umap_pairwise_cosine_f64")
+            and hasattr(_core, "umap_pairwise_cosine_rows_f32")
+            and hasattr(_core, "umap_pairwise_cosine_rows_f64")
+        ):
+            return _core
+    except Exception:
+        return None
+    return None

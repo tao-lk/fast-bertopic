@@ -289,3 +289,64 @@ def test_rust_umap_cosine_matches_original_exactly():
                 actual = umap_module.pairwise_distances(data, metric=distances.cosine)
                 assert actual.dtype == expected.dtype
                 assert np.array_equal(expected, actual)
+
+
+def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch):
+    import umap.distances as distances
+    import umap.umap_ as umap_module
+
+    from bertopic import _core
+
+    rng = np.random.default_rng(31)
+    for dtype, full_kernel, row_kernel in [
+        (np.float32, _core.umap_pairwise_cosine_f32, _core.umap_pairwise_cosine_rows_f32),
+        (np.float64, _core.umap_pairwise_cosine_f64, _core.umap_pairwise_cosine_rows_f64),
+    ]:
+        matrix = rng.normal(size=(137, 24)).astype(dtype)
+        expected = full_kernel(matrix)
+        rows = np.vstack([row_kernel(matrix, start, min(137, start + 13)) for start in range(0, 137, 13)])
+        assert np.array_equal(rows, expected)
+        invalid_ranges = [(5, 4), (0, 138)]
+        for row_start, row_end in invalid_ranges:
+            with pytest.raises(ValueError):
+                row_kernel(matrix, row_start, row_end)
+        monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
+        monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
+        normal = umap_module.pairwise_distances(matrix, metric=distances.cosine)
+        assert type(normal) is np.ndarray
+        assert np.array_equal(normal, expected)
+        monkeypatch.setenv("BERTOPIC_UMAP_MEMORY_LIMIT", "1")
+        for chunk in ["1024", "4096", None]:
+            if chunk is None:
+                monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
+            else:
+                monkeypatch.setenv("BERTOPIC_UMAP_CHUNK_BYTES", chunk)
+            streamed = umap_module.pairwise_distances(matrix, metric=distances.cosine)
+            assert isinstance(streamed, np.memmap)
+            assert streamed.dtype == dtype
+            assert streamed.shape == expected.shape
+            assert np.array_equal(np.asarray(streamed), expected)
+    monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
+    monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
+
+
+def test_umap_fit_chunked_distances_matches_in_memory(monkeypatch):
+    rng = np.random.default_rng(37)
+    matrix = rng.normal(size=(120, 8)).astype(np.float32)
+    monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
+    monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
+    baseline = UMAP(
+        n_components=4,
+        n_neighbors=8,
+        min_dist=0.0,
+        random_state=42,
+    ).fit_transform(matrix)
+    monkeypatch.setenv("BERTOPIC_UMAP_MEMORY_LIMIT", "1")
+    monkeypatch.setenv("BERTOPIC_UMAP_CHUNK_BYTES", "1024")
+    chunked = UMAP(
+        n_components=4,
+        n_neighbors=8,
+        min_dist=0.0,
+        random_state=42,
+    ).fit_transform(matrix)
+    assert np.array_equal(baseline, chunked)
