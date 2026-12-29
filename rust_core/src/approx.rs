@@ -104,6 +104,168 @@ fn accumulate_range(
     true
 }
 
+struct ApproxKernel<'a> {
+    vocab: &'a HashMap<String, usize>,
+    idf: &'a [f64],
+    topic_matrix: &'a [f64],
+    topic_norms: &'a [f64],
+    n_topics: usize,
+    n_vocab: usize,
+    window: usize,
+    stride: usize,
+    min_similarity: f64,
+    padding: bool,
+    reduce_frequent_words: bool,
+    lowercase: bool,
+}
+
+impl<'a> ApproxKernel<'a> {
+    fn compute<'py>(
+        &self,
+        py: Python<'py>,
+        tokens: &[Vec<String>],
+        calculate_tokens: bool,
+    ) -> PyResult<(Bound<'py, PyArray2<f64>>, Option<PyObject>)> {
+        let n_topics = self.n_topics;
+        let n_vocab = self.n_vocab;
+        let n_docs = tokens.len();
+        let mut doc_distributions = vec![0.0_f64; n_docs * n_topics];
+        let mut token_distributions: Option<Vec<Vec<f64>>> = if calculate_tokens {
+            Some(Vec::with_capacity(n_docs))
+        } else {
+            None
+        };
+        let mut similarity = vec![0.0_f64; n_topics];
+
+        for (doc_index, doc_tokens) in tokens.iter().enumerate() {
+            let n_tokens = doc_tokens.len();
+            let ids: Vec<Option<usize>> = doc_tokens
+                .iter()
+                .map(|token| {
+                    if self.lowercase {
+                        let key = token.to_lowercase();
+                        self.vocab.get(&key).copied()
+                    } else {
+                        self.vocab.get(token).copied()
+                    }
+                })
+                .collect();
+            let ranges = build_ranges(n_tokens, self.window, self.stride, self.padding);
+
+            let doc_offset = doc_index * n_topics;
+            if calculate_tokens {
+                let rows = n_tokens.max(1);
+                let mut token_sums = vec![0.0_f64; rows * n_topics];
+                for (start, end) in ranges {
+                    accumulate_range(
+                        &ids,
+                        start,
+                        end,
+                        self.idf,
+                        self.topic_matrix,
+                        self.topic_norms,
+                        n_topics,
+                        n_vocab,
+                        self.min_similarity,
+                        self.reduce_frequent_words,
+                        &mut similarity,
+                    );
+                    for pos in start..end {
+                        let offset = pos * n_topics;
+                        for topic in 0..n_topics {
+                            token_sums[offset + topic] += similarity[topic];
+                        }
+                    }
+                }
+                for pos in 0..rows {
+                    let offset = pos * n_topics;
+                    for topic in 0..n_topics {
+                        doc_distributions[doc_offset + topic] += token_sums[offset + topic];
+                    }
+                }
+                let l1: f64 = doc_distributions[doc_offset..doc_offset + n_topics]
+                    .iter()
+                    .map(|value| value.abs())
+                    .sum();
+                if l1 != 0.0 {
+                    for topic in 0..n_topics {
+                        doc_distributions[doc_offset + topic] /= l1;
+                    }
+                }
+                if let Some(list) = token_distributions.as_mut() {
+                    list.push(token_sums);
+                }
+            } else {
+                for (start, end) in ranges {
+                    accumulate_range(
+                        &ids,
+                        start,
+                        end,
+                        self.idf,
+                        self.topic_matrix,
+                        self.topic_norms,
+                        n_topics,
+                        n_vocab,
+                        self.min_similarity,
+                        self.reduce_frequent_words,
+                        &mut similarity,
+                    );
+                    for topic in 0..n_topics {
+                        doc_distributions[doc_offset + topic] += similarity[topic];
+                    }
+                }
+                let l1: f64 = doc_distributions[doc_offset..doc_offset + n_topics]
+                    .iter()
+                    .map(|value| value.abs())
+                    .sum();
+                if l1 != 0.0 {
+                    for topic in 0..n_topics {
+                        doc_distributions[doc_offset + topic] /= l1;
+                    }
+                }
+            }
+        }
+
+        let dist_array = Array2::from_shape_vec((n_docs, n_topics), doc_distributions)
+            .map_err(|err| PyValueError::new_err(format!("cannot build distribution array: {err}")))?
+            .into_pyarray_bound(py);
+
+        let token_object = if let Some(mats) = token_distributions {
+            let list = PyList::empty_bound(py);
+            for flat in mats {
+                let rows = if n_topics == 0 {
+                    flat.len()
+                } else {
+                    flat.len() / n_topics.max(1)
+                };
+                let cols = n_topics;
+                let array = Array2::from_shape_vec((rows, cols), flat)
+                    .map_err(|err| PyValueError::new_err(format!("cannot build token array: {err}")))?;
+                let py_array = array.into_pyarray_bound(py);
+                list.append(py_array)?;
+            }
+            Some(list.into_any().unbind())
+        } else {
+            None
+        };
+
+        Ok((dist_array, token_object))
+    }
+}
+
+fn compute_topic_norms(topic_slice: &[f64], n_topics: usize, n_vocab: usize) -> Vec<f64> {
+    let mut topic_norms = vec![0.0_f64; n_topics];
+    for topic in 0..n_topics {
+        let row = &topic_slice[topic * n_vocab..(topic + 1) * n_vocab];
+        let mut sum = 0.0_f64;
+        for value in row {
+            sum += value * value;
+        }
+        topic_norms[topic] = sum.sqrt();
+    }
+    topic_norms
+}
+
 #[pyfunction]
 #[pyo3(signature = (
     tokens,
@@ -143,133 +305,127 @@ pub fn approximate_distribution<'py>(
     if idf_slice.len() != n_vocab {
         return Err(PyValueError::new_err("idf length does not match topic_matrix columns"));
     }
+    let topic_norms = compute_topic_norms(topic_slice, n_topics, n_vocab);
+    let kernel = ApproxKernel {
+        vocab: &vocab,
+        idf: idf_slice,
+        topic_matrix: topic_slice,
+        topic_norms: &topic_norms,
+        n_topics,
+        n_vocab,
+        window,
+        stride,
+        min_similarity,
+        padding,
+        reduce_frequent_words,
+        lowercase,
+    };
+    kernel.compute(py, &tokens, calculate_tokens)
+}
 
-    let mut topic_norms = vec![0.0_f64; n_topics];
-    for topic in 0..n_topics {
-        let row = &topic_slice[topic * n_vocab..(topic + 1) * n_vocab];
-        let mut sum = 0.0_f64;
-        for value in row {
-            sum += value * value;
+#[pyclass(module = "bertopic._core")]
+pub struct ApproximateEngine {
+    vocab: HashMap<String, usize>,
+    idf: Vec<f64>,
+    topic_matrix: Vec<f64>,
+    topic_norms: Vec<f64>,
+    n_topics: usize,
+    n_vocab: usize,
+    window: usize,
+    stride: usize,
+    min_similarity: f64,
+    padding: bool,
+    reduce_frequent_words: bool,
+    lowercase: bool,
+    calculate_tokens: bool,
+}
+
+#[pymethods]
+impl ApproximateEngine {
+    #[new]
+    #[pyo3(signature = (
+        vocab,
+        idf,
+        topic_matrix,
+        window,
+        stride,
+        min_similarity,
+        padding,
+        reduce_frequent_words,
+        lowercase,
+        calculate_tokens
+    ))]
+    #[allow(clippy::too_many_arguments)]
+    fn new(
+        vocab: HashMap<String, usize>,
+        idf: PyReadonlyArray1<'_, f64>,
+        topic_matrix: PyReadonlyArray2<'_, f64>,
+        window: usize,
+        stride: usize,
+        min_similarity: f64,
+        padding: bool,
+        reduce_frequent_words: bool,
+        lowercase: bool,
+        calculate_tokens: bool,
+    ) -> PyResult<Self> {
+        let topic_view = topic_matrix.as_array();
+        let (n_topics, n_vocab) = topic_view.dim();
+        let idf_slice = idf
+            .as_slice()
+            .map_err(|err| PyValueError::new_err(format!("idf must be contiguous: {err}")))?;
+        let topic_slice = topic_matrix
+            .as_slice()
+            .map_err(|err| PyValueError::new_err(format!("topic_matrix must be contiguous: {err}")))?;
+        if idf_slice.len() != n_vocab {
+            return Err(PyValueError::new_err("idf length does not match topic_matrix columns"));
         }
-        topic_norms[topic] = sum.sqrt();
+        let topic_norms = compute_topic_norms(topic_slice, n_topics, n_vocab);
+        Ok(Self {
+            vocab,
+            idf: idf_slice.to_vec(),
+            topic_matrix: topic_slice.to_vec(),
+            topic_norms,
+            n_topics,
+            n_vocab,
+            window,
+            stride,
+            min_similarity,
+            padding,
+            reduce_frequent_words,
+            lowercase,
+            calculate_tokens,
+        })
     }
 
-    let n_docs = tokens.len();
-    let mut doc_distributions = vec![0.0_f64; n_docs * n_topics];
-    let mut token_distributions: Option<Vec<Vec<f64>>> = if calculate_tokens {
-        Some(Vec::with_capacity(n_docs))
-    } else {
-        None
-    };
-    let mut similarity = vec![0.0_f64; n_topics];
-
-    for (doc_index, doc_tokens) in tokens.iter().enumerate() {
-        let n_tokens = doc_tokens.len();
-        let ids: Vec<Option<usize>> = doc_tokens
-            .iter()
-            .map(|token| {
-                if lowercase {
-                    let key = token.to_lowercase();
-                    vocab.get(&key).copied()
-                } else {
-                    vocab.get(token).copied()
-                }
-            })
-            .collect();
-        let ranges = build_ranges(n_tokens, window, stride, padding);
-
-        let doc_offset = doc_index * n_topics;
-        if calculate_tokens {
-            let rows = n_tokens.max(1);
-            let mut token_sums = vec![0.0_f64; rows * n_topics];
-            for (start, end) in ranges {
-                accumulate_range(
-                    &ids,
-                    start,
-                    end,
-                    idf_slice,
-                    topic_slice,
-                    &topic_norms,
-                    n_topics,
-                    n_vocab,
-                    min_similarity,
-                    reduce_frequent_words,
-                    &mut similarity,
-                );
-                for pos in start..end {
-                    let offset = pos * n_topics;
-                    for topic in 0..n_topics {
-                        token_sums[offset + topic] += similarity[topic];
-                    }
-                }
-            }
-            for pos in 0..rows {
-                let offset = pos * n_topics;
-                for topic in 0..n_topics {
-                    doc_distributions[doc_offset + topic] += token_sums[offset + topic];
-                }
-            }
-            let l1: f64 = doc_distributions[doc_offset..doc_offset + n_topics]
-                .iter()
-                .map(|value| value.abs())
-                .sum();
-            if l1 != 0.0 {
-                for topic in 0..n_topics {
-                    doc_distributions[doc_offset + topic] /= l1;
-                }
-            }
-            if let Some(list) = token_distributions.as_mut() {
-                list.push(token_sums);
-            }
-        } else {
-            for (start, end) in ranges {
-                accumulate_range(
-                    &ids,
-                    start,
-                    end,
-                    idf_slice,
-                    topic_slice,
-                    &topic_norms,
-                    n_topics,
-                    n_vocab,
-                    min_similarity,
-                    reduce_frequent_words,
-                    &mut similarity,
-                );
-                for topic in 0..n_topics {
-                    doc_distributions[doc_offset + topic] += similarity[topic];
-                }
-            }
-            let l1: f64 = doc_distributions[doc_offset..doc_offset + n_topics]
-                .iter()
-                .map(|value| value.abs())
-                .sum();
-            if l1 != 0.0 {
-                for topic in 0..n_topics {
-                    doc_distributions[doc_offset + topic] /= l1;
-                }
-            }
-        }
+    fn process_chunk<'py>(
+        &self,
+        py: Python<'py>,
+        tokens: Vec<Vec<String>>,
+    ) -> PyResult<(Bound<'py, PyArray2<f64>>, Option<PyObject>)> {
+        let kernel = ApproxKernel {
+            vocab: &self.vocab,
+            idf: &self.idf,
+            topic_matrix: &self.topic_matrix,
+            topic_norms: &self.topic_norms,
+            n_topics: self.n_topics,
+            n_vocab: self.n_vocab,
+            window: self.window,
+            stride: self.stride,
+            min_similarity: self.min_similarity,
+            padding: self.padding,
+            reduce_frequent_words: self.reduce_frequent_words,
+            lowercase: self.lowercase,
+        };
+        kernel.compute(py, &tokens, self.calculate_tokens)
     }
 
-    let dist_array = Array2::from_shape_vec((n_docs, n_topics), doc_distributions)
-        .map_err(|err| PyValueError::new_err(format!("cannot build distribution array: {err}")))?
-        .into_pyarray_bound(py);
+    #[getter]
+    fn n_topics(&self) -> usize {
+        self.n_topics
+    }
 
-    let token_object = if let Some(mats) = token_distributions {
-        let list = PyList::empty_bound(py);
-        for flat in mats {
-            let rows = if n_topics == 0 { flat.len() } else { flat.len() / n_topics.max(1) };
-            let cols = n_topics;
-            let array = Array2::from_shape_vec((rows, cols), flat)
-                .map_err(|err| PyValueError::new_err(format!("cannot build token array: {err}")))?;
-            let py_array = array.into_pyarray_bound(py);
-            list.append(py_array)?;
-        }
-        Some(list.into_any().unbind())
-    } else {
-        None
-    };
-
-    Ok((dist_array, token_object))
+    #[getter]
+    fn n_vocab(&self) -> usize {
+        self.n_vocab
+    }
 }

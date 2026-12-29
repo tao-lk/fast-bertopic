@@ -94,3 +94,54 @@ def test_approximate_distribution_rust_matches_python_path():
                 assert np.allclose(left, right, rtol=1e-10, atol=1e-12, equal_nan=True)
         else:
             assert rust_tokens is None and python_tokens is None
+
+
+def test_forced_streaming_approximate_distribution_matches_in_memory(monkeypatch):
+    model, docs, _, _ = build_model()
+    stream_docs = docs[:40] + ["", " ".join(docs[0].split()[:3])]
+    cases = [
+        dict(window=4, stride=1, min_similarity=0.0, padding=False, calculate_tokens=False),
+        dict(window=4, stride=1, min_similarity=0.1, padding=True, calculate_tokens=False),
+        dict(window=6, stride=2, min_similarity=0.05, padding=True, calculate_tokens=True),
+        dict(window=4, stride=1, min_similarity=0.0, padding=False, calculate_tokens=True),
+    ]
+    for kwargs in cases:
+        memory_dist, memory_tokens = model.approximate_distribution(
+            stream_docs, batch_size=17, **kwargs
+        )
+        monkeypatch.setenv("BERTOPIC_APPROX_MEMORY_LIMIT", "1")
+        monkeypatch.setenv("BERTOPIC_APPROX_CHUNK", "9")
+        stream_dist, stream_tokens = model.approximate_distribution(
+            stream_docs, batch_size=17, **kwargs
+        )
+        monkeypatch.delenv("BERTOPIC_APPROX_MEMORY_LIMIT", raising=False)
+        monkeypatch.delenv("BERTOPIC_APPROX_CHUNK", raising=False)
+        assert isinstance(stream_dist, np.memmap)
+        assert stream_dist.dtype == np.float64
+        assert np.array_equal(np.asarray(stream_dist), memory_dist)
+        if kwargs["calculate_tokens"]:
+            assert len(stream_tokens) == len(memory_tokens)
+            for left, right in zip(stream_tokens, memory_tokens):
+                assert left.shape == right.shape
+                assert np.array_equal(np.asarray(left), right)
+        else:
+            assert stream_tokens is None and memory_tokens is None
+
+
+def test_streaming_chunk_size_does_not_change_results(monkeypatch):
+    model, docs, _, _ = build_model()
+    monkeypatch.setenv("BERTOPIC_APPROX_MEMORY_LIMIT", "1")
+    outputs = []
+    for chunk in ("1", "7", "64"):
+        monkeypatch.setenv("BERTOPIC_APPROX_CHUNK", str(chunk))
+        dist, tokens = model.approximate_distribution(
+            docs[:23], window=5, stride=2, min_similarity=0.05, padding=True, calculate_tokens=True
+        )
+        outputs.append((np.asarray(dist).copy(), [np.asarray(item).copy() for item in tokens]))
+    for dist, tokens in outputs[1:]:
+        assert np.array_equal(dist, outputs[0][0])
+        assert len(tokens) == len(outputs[0][1])
+        for left, right in zip(tokens, outputs[0][1]):
+            assert np.array_equal(left, right)
+    monkeypatch.delenv("BERTOPIC_APPROX_MEMORY_LIMIT", raising=False)
+    monkeypatch.delenv("BERTOPIC_APPROX_CHUNK", raising=False)

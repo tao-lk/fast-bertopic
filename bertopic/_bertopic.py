@@ -1313,7 +1313,45 @@ class BERTopic:
             reduce_frequent_words = bool(
                 getattr(self.ctfidf_model, "reduce_frequent_words", False)
             )
+            from bertopic._rust_approx import (
+                approximate_chunk_size,
+                approximate_distribution_streamed,
+                should_stream_approximate,
+            )
+
+            if should_stream_approximate(
+                documents, topic_matrix.shape[0], bool(calculate_tokens)
+            ):
+                return approximate_distribution_streamed(
+                    documents,
+                    self.vectorizer_model,
+                    vocab,
+                    idf,
+                    topic_matrix,
+                    int(window),
+                    int(stride),
+                    float(min_similarity),
+                    bool(padding),
+                    reduce_frequent_words,
+                    lowercase,
+                    bool(calculate_tokens),
+                    approximate_chunk_size(batch_size),
+                    bool(self.verbose),
+                )
+            engine = _core.ApproximateEngine(
+                vocab,
+                idf,
+                topic_matrix,
+                int(window),
+                int(stride),
+                float(min_similarity),
+                bool(padding),
+                reduce_frequent_words,
+                lowercase,
+                bool(calculate_tokens),
+            )
         else:
+            engine = None
             _core = None
             vocab = None
             idf = None
@@ -1338,19 +1376,7 @@ class BERTopic:
             tokens = [analyzer(document) for document in doc_set]
 
             if use_rust:
-                batch_dist, batch_tokens = _core.approximate_distribution(
-                    tokens,
-                    vocab,
-                    idf,
-                    topic_matrix,
-                    int(window),
-                    int(stride),
-                    float(min_similarity),
-                    bool(padding),
-                    reduce_frequent_words,
-                    lowercase,
-                    bool(calculate_tokens),
-                )
+                batch_dist, batch_tokens = engine.process_chunk(tokens)
                 topic_distributions.append(batch_dist)
                 if calculate_tokens:
                     topic_token_distributions.extend(batch_tokens)
