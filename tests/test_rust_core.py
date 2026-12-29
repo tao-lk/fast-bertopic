@@ -29,6 +29,7 @@ def build_model(monkeypatch=None, threshold=None):
         ),
         hdbscan_model=HDBSCAN(min_cluster_size=8, prediction_data=True),
         vectorizer_model=CountVectorizer(lowercase=False),
+        calculate_probabilities=True,
         verbose=False,
     )
     embeddings = np.vstack(
@@ -37,6 +38,10 @@ def build_model(monkeypatch=None, threshold=None):
     )
     topics, probabilities = model.fit_transform(docs, embeddings=embeddings)
     return model, docs, topics, probabilities
+
+
+def test_default_probabilities_match_upstream_default():
+    assert BERTopic().calculate_probabilities is False
 
 
 def test_default_probabilities_use_rust_core_and_match_hdbscan():

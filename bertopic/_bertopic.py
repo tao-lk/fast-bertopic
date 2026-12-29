@@ -150,7 +150,7 @@ class BERTopic:
         min_topic_size: int = 10,
         nr_topics: Union[int, str] | None = None,
         low_memory: bool = False,
-        calculate_probabilities: bool = True,
+        calculate_probabilities: bool = False,
         seed_topic_list: List[List[str]] | None = None,
         zeroshot_topic_list: List[str] | None = None,
         zeroshot_min_similarity: float = 0.7,
