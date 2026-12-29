@@ -68,7 +68,7 @@ topics, probs = topic_model.fit_transform(docs)
     Although this will lower outliers found in the data, this might force outliers to be put into topics where they do not belong. So make
     sure to strike a balance between keeping noise and reducing outliers.
 
-Second, after training our BERTopic model, we can assign outliers to topics by making use of the `.reduce_outliers` function in BERTopic. An advantage of using this approach is that there are four built in strategies one can choose for reducing outliers. Moreover, this technique allows the user to experiment with reducing outliers across a number of strategies and parameters without actually having to re-train the topic model each time. You can learn more about the `.reduce_outlier` function [here](https://maartengr.github.io/BERTopic/getting_started/outlier_reduction/outlier_reduction.html). The following is a minimal example of how to use this function:
+Second, after training our BERTopic model, we can assign outliers to topics by making use of the `.reduce_outliers` function in BERTopic. An advantage of using this approach is that there are four built in strategies one can choose for reducing outliers. Moreover, this technique allows the user to experiment with reducing outliers across a number of strategies and parameters without actually having to re-train the topic model each time. You can learn more about the `.reduce_outlier` function [here](https://tao-lk.github.io/fast-bertopic/getting_started/outlier_reduction/outlier_reduction.html). The following is a minimal example of how to use this function:
 
 ```python
 from bertopic import BERTopic
@@ -209,7 +209,7 @@ topics, probs = topic_model.fit_transform(docs)
 ```
 
 !!! note
-    The `calculate_probabilities` parameter is only used when using HDBSCAN or cuML's HDBSCAN model. In other words, this will not work when using a model other than HDBSCAN. Instead, we can approximate the topic distributions across all documents with [`.approximate_distribution`](https://maartengr.github.io/BERTopic/getting_started/distribution/distribution.html).
+    The `calculate_probabilities` parameter is only used when using HDBSCAN or cuML's HDBSCAN model. In other words, this will not work when using a model other than HDBSCAN. Instead, we can approximate the topic distributions across all documents with [`.approximate_distribution`](https://tao-lk.github.io/fast-bertopic/getting_started/distribution/distribution.html).
 
 ## **Numpy gives me an error when running BERTopic**
 With the release of Numpy 1.20.0, there have been significant issues with using that version (and previous ones) due to compilation issues and pypi.

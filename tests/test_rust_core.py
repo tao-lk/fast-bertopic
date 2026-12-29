@@ -296,6 +296,7 @@ def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch)
     import umap.umap_ as umap_module
 
     from bertopic import _core
+    from bertopic.dimensionality import _rust_umap
 
     rng = np.random.default_rng(31)
     for dtype, full_kernel, row_kernel in [
@@ -310,6 +311,9 @@ def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch)
         for row_start, row_end in invalid_ranges:
             with pytest.raises(ValueError):
                 row_kernel(matrix, row_start, row_end)
+        if dtype == np.float32 and not getattr(_rust_umap, "_float32_fast_path", True):
+            # 旧版 UMAP 的 float32 余弦距离返回 float64，回退上游路径以保持结果完全一致
+            continue
         monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
         monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
         normal = umap_module.pairwise_distances(matrix, metric=distances.cosine)

@@ -1,3 +1,4 @@
+from __future__ import annotations
 import numpy as np
 from typing import List, Union
 from scipy.cluster.hierarchy import fcluster, linkage

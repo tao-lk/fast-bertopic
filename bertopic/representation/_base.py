@@ -1,3 +1,4 @@
+from __future__ import annotations
 import pandas as pd
 from scipy.sparse import csr_matrix
 from sklearn.base import BaseEstimator

@@ -3,14 +3,15 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bertopic"
-version = "0.17.4"
-description = "BERTopic performs topic Modeling with state-of-the-art transformer models."
+name = "fast-bertopic"
+version = "0.0.1"
+description = "Rust-accelerated BERTopic-compatible topic modeling with matching public APIs and numerical results."
 readme = "README.md"
-license = {file = "LICENSE"}
-requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.8"
 authors = [
-    { name = "Maarten P. Grootendorst", email = "maartengrootendorst@gmail.com" },
+    { name = "Kathy", email = "15682528829@163.com" },
 ]
 keywords = [
     "nlp",
@@ -18,16 +19,15 @@ keywords = [
     "topic",
     "modeling",
     "embeddings",
+    "rust",
 ]
 classifiers = [
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
-    "Operating System :: POSIX",
-    "Operating System :: Unix",
     "Programming Language :: Python",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -54,7 +54,7 @@ datamap = [
     "matplotlib>=3.8",
 ]
 dev = [
-    "bertopic[docs,test]",
+    "fast-bertopic[docs,test]",
 ]
 docs = [
     "mkdocs==1.5.3",
@@ -92,10 +92,11 @@ vision = [
 ]
 
 [project.urls]
-Documentation = "https://maartengr.github.io/BERTopic/"
-Homepage = "https://github.com/MaartenGr/BERTopic"
-Issues = "https://github.com/MaartenGr/BERTopic/issues"
-Repository = "https://github.com/MaartenGr/BERTopic.git"
+Changelog = "https://github.com/tao-lk/fast-bertopic/blob/master/docs/changelog.md"
+Documentation = "https://tao-lk.github.io/fast-bertopic/"
+Homepage = "https://github.com/tao-lk/fast-bertopic"
+Issues = "https://github.com/tao-lk/fast-bertopic/issues"
+Repository = "https://github.com/tao-lk/fast-bertopic.git"
 
 [tool.setuptools.packages.find]
 include = ["bertopic*"]

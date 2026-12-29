@@ -1,3 +1,4 @@
+from __future__ import annotations
 from ._topics import visualize_topics
 from ._heatmap import visualize_heatmap
 from ._barchart import visualize_barchart

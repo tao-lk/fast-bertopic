@@ -1,3 +1,4 @@
+from __future__ import annotations
 from ._ctfidf import ClassTfidfTransformer
 from ._online_cv import OnlineCountVectorizer
 

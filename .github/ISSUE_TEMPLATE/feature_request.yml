@@ -1,5 +1,5 @@
 name: "\U0001F680 Feature request"
-description: Submit a proposal/request for a new BERTopic feature
+description: Submit a proposal/request for a new fast-bertopic feature
 labels: ["Feature request"]
 body:
   - type: textarea
@@ -27,4 +27,4 @@ body:
     attributes:
       label: Your contribution
       description: |
-        Any help on the implementation of this feature would be greatly appreciated. If you are interested in working on this, make sure to read the [CONTRIBUTING.MD guide](https://github.com/MaartenGr/BERTopic/blob/master/CONTRIBUTING.md)
+        Any help on the implementation of this feature would be greatly appreciated. If you are interested in working on this, make sure to read the [CONTRIBUTING.MD guide](https://github.com/tao-lk/fast-bertopic/blob/master/CONTRIBUTING.md)

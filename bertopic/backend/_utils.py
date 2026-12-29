@@ -1,3 +1,4 @@
+from __future__ import annotations
 from ._base import BaseEmbedder
 
 # Imports for light-weight variant of BERTopic

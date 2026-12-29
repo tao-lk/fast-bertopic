@@ -1,3 +1,4 @@
+from __future__ import annotations
 from bertopic._utils import NotInstalled
 from bertopic.representation._cohere import Cohere
 from bertopic.representation._base import BaseRepresentation

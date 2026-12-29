@@ -10,7 +10,7 @@ with KeyBERT-like models:
 
 For each model below, an example will be shown on how it may change or improve upon the default topic keywords that are generated. The dataset used in these examples can be found [here](https://www.kaggle.com/datasets/maartengr/kurzgesagt-transcriptions).
 
-If you want to have multiple representations of a single topic, it might be worthwhile to also check out [**multi-aspect**](https://maartengr.github.io/BERTopic/getting_started/multiaspect/multiaspect.html) topic modeling with BERTopic.
+If you want to have multiple representations of a single topic, it might be worthwhile to also check out [**multi-aspect**](https://tao-lk.github.io/fast-bertopic/getting_started/multiaspect/multiaspect.html) topic modeling with BERTopic.
 
 
 ## **KeyBERTInspired**

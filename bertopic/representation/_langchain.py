@@ -1,3 +1,4 @@
+from __future__ import annotations
 import pandas as pd
 from langchain.docstore.document import Document
 from scipy.sparse import csr_matrix

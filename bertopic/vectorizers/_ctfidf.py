@@ -1,3 +1,4 @@
+from __future__ import annotations
 from typing import List
 from sklearn.feature_extraction.text import TfidfTransformer
 from sklearn.preprocessing import normalize

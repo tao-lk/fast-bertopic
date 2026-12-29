@@ -1,3 +1,4 @@
+from __future__ import annotations
 import pandas as pd
 from transformers import pipeline
 from transformers.pipelines.base import Pipeline

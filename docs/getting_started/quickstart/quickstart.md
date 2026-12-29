@@ -80,7 +80,7 @@ Think! It is the SCSI card doing...	    49     49_windows_drive_dos_file	windows
 
 ## **Fine-tune Topic Representations**
 
-In BERTopic, there are a number of different [topic representations](https://maartengr.github.io/BERTopic/getting_started/representation/representation.html) that we can choose from. They are all quite different from one another and give interesting perspectives and variations of topic representations. A great start is `KeyBERTInspired`, which for many users increases the coherence and reduces stopwords from the resulting topic representations:
+In BERTopic, there are a number of different [topic representations](https://tao-lk.github.io/fast-bertopic/getting_started/representation/representation.html) that we can choose from. They are all quite different from one another and give interesting perspectives and variations of topic representations. A great start is `KeyBERTInspired`, which for many users increases the coherence and reduces stopwords from the resulting topic representations:
 
 ```python
 from bertopic.representation import KeyBERTInspired
@@ -103,12 +103,12 @@ topic_model = BERTopic(representation_model=representation_model)
 ```
 
 !!! tip "Multi-aspect Topic Modeling"
-    Instead of iterating over all of these different topic representations, you can model them simultaneously with [multi-aspect topic representations](https://maartengr.github.io/BERTopic/getting_started/multiaspect/multiaspect.html) in BERTopic.
+    Instead of iterating over all of these different topic representations, you can model them simultaneously with [multi-aspect topic representations](https://tao-lk.github.io/fast-bertopic/getting_started/multiaspect/multiaspect.html) in BERTopic.
 
 
 ## **Visualizations**
 After having trained our BERTopic model, we can iteratively go through hundreds of topics to get a good
-understanding of the topics that were extracted. However, that takes quite some time and lacks a global representation. Instead, we can use one of the [many visualization options](https://maartengr.github.io/BERTopic/getting_started/visualization/visualization.html) in BERTopic. For example, we can visualize the topics that were generated in a way very similar to
+understanding of the topics that were extracted. However, that takes quite some time and lacks a global representation. Instead, we can use one of the [many visualization options](https://tao-lk.github.io/fast-bertopic/getting_started/visualization/visualization.html) in BERTopic. For example, we can visualize the topics that were generated in a way very similar to
 [LDAvis](https://github.com/cpsievert/LDAvis):
 
 ```python
@@ -143,7 +143,7 @@ These methods have a number of advantages:
 
 
 !!! Tip "Tip"
-    For more detail about how to load in a custom vectorizer, representation model, and more, it is highly advised to checkout the [serialization](https://maartengr.github.io/BERTopic/getting_started/serialization/serialization.html) page. It contains more examples, details, and some tips and tricks for loading and saving your environment.
+    For more detail about how to load in a custom vectorizer, representation model, and more, it is highly advised to checkout the [serialization](https://tao-lk.github.io/fast-bertopic/getting_started/serialization/serialization.html) page. It contains more examples, details, and some tips and tricks for loading and saving your environment.
 
 
 The methods are as used as follows:

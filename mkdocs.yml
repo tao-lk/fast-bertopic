@@ -1,14 +1,15 @@
-site_name: BERTopic
-repo_url: https://github.com/MaartenGr/BERTopic
-site_url: https://maartengr.github.io/BERTopic/
-site_description: Leveraging BERT and a class-based TF-IDF to create easily interpretable topics.
-site_author: Maarten P. Grootendorst
+site_name: fast-bertopic
+repo_url: https://github.com/tao-lk/fast-bertopic
+site_url: https://tao-lk.github.io/fast-bertopic/
+site_description: Rust-accelerated BERTopic-compatible topic modeling with matching public APIs.
+site_author: Kathy
 use_directory_urls: false
 extra_css:
   - stylesheets/extra.css
 
 nav:
   - Home: index.md
+  - Rust Acceleration: rust-acceleration.md
   - The Algorithm: algorithm/algorithm.md
   - Getting Started:
       - Quick Start: getting_started/quickstart/quickstart.md
@@ -82,7 +83,7 @@ plugins:
       watch:
         - bertopic
   - search
-copyright: Copyright &copy; 2024 Maintained by <a href="https://github.com/MaartenGr">Maarten Grootendorst</a>.
+copyright: Copyright &copy; 2026 <a href="https://github.com/tao-lk">Kathy</a>. Based on BERTopic by Maarten Grootendorst.
 
 theme:
   custom_dir: images/

@@ -1,3 +1,4 @@
+from __future__ import annotations
 import pandas as pd
 from typing import List, Union
 import plotly.graph_objects as go

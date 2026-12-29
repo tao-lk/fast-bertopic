@@ -96,7 +96,7 @@ you select any language other than English.
 !!! tip Embedding models
 
     Although BERTopic uses sentence-transformers models as a default, you can choose
-    any embedding model that fits your use case. Follow the guide [here](https://maartengr.github.io/BERTopic/getting_started/embeddings/embeddings.html) for selecting
+    any embedding model that fits your use case. Follow the guide [here](https://tao-lk.github.io/fast-bertopic/getting_started/embeddings/embeddings.html) for selecting
     and customizing your model.
 
 
@@ -106,7 +106,7 @@ After having created our numerical representations of the documents we have to r
 !!! tip Dimensionality reduction models
 
     Although BERTopic uses UMAP as a default, you can choose
-    any dimensionality reduction model that fits your use case. Follow the guide [here](https://maartengr.github.io/BERTopic/getting_started/dim_reduction/dim_reduction.html) for selecting
+    any dimensionality reduction model that fits your use case. Follow the guide [here](https://tao-lk.github.io/fast-bertopic/getting_started/dim_reduction/dim_reduction.html) for selecting
     and customizing your model.
 
 ###  **3. Cluster Documents**
@@ -115,7 +115,7 @@ After having reduced our embeddings, we can start clustering our data. For that,
 !!! tip Cluster models
 
     Although BERTopic uses HDBSCAN as a default, you can choose
-    any cluster model that fits your use case. Follow the guide [here](https://maartengr.github.io/BERTopic/getting_started/clustering/clustering.html) for selecting
+    any cluster model that fits your use case. Follow the guide [here](https://tao-lk.github.io/fast-bertopic/getting_started/clustering/clustering.html) for selecting
     and customizing your model.
 
 ### **4. Bag-of-words**
@@ -125,7 +125,7 @@ To do this, we first combine all documents in a cluster into a single document. 
 
 !!! tip Bag-of-words and tokenization
 
-    There are many ways you can tune or change the bag-of-words step. This step allows for processing the documents however you want without affecting the first step, embedding the documents. You can follow the guide [here](https://maartengr.github.io/BERTopic/getting_started/vectorizers/vectorizers.html) for more information about tokenization options in BERTopic.
+    There are many ways you can tune or change the bag-of-words step. This step allows for processing the documents however you want without affecting the first step, embedding the documents. You can follow the guide [here](https://tao-lk.github.io/fast-bertopic/getting_started/vectorizers/vectorizers.html) for more information about tokenization options in BERTopic.
 
 ###  **5. Topic representation**
 From the generated bag-of-words representation, we want to know what makes one cluster different from another. Which words are typical for cluster 1 and not so much for all other clusters? To solve this, we need to modify TF-IDF such that it considers topics (i.e., clusters) instead of documents.
@@ -143,7 +143,7 @@ Then, we take the logarithm of one plus the average number of words per class `A
 
 !!! tip c-TF-IDF parameters
 
-    In the `ClassTfidfTransformer`, there are a few parameters that might be worth exploring, including an option to perform additional BM-25 weighting. You can find more information about that [here](https://maartengr.github.io/BERTopic/getting_started/ctfidf/ctfidf.html).
+    In the `ClassTfidfTransformer`, there are a few parameters that might be worth exploring, including an option to perform additional BM-25 weighting. You can find more information about that [here](https://tao-lk.github.io/fast-bertopic/getting_started/ctfidf/ctfidf.html).
 
 ### **6. (Optional) Fine-tune Topic representation**
 After having generated the c-TF-IDF representations, we have a set of words that describe a collection of documents. c-TF-IDF
@@ -172,4 +172,4 @@ The following models are implemented in `bertopic.representation`:
 * `LlamaCPP`
 
 !!! tip Models
-    There are roughly two sets of models. **First** are the non-generative set of models that you can find [here](https://maartengr.github.io/BERTopic/getting_started/representation/representation.html). These include models that focus on enhancing the keywords in the topic representations. **Second** are the generative models that attempt to label or summarize the topics instead. You can find an overview of [implemented LLMs here](https://maartengr.github.io/BERTopic/getting_started/representation/llm).
+    There are roughly two sets of models. **First** are the non-generative set of models that you can find [here](https://tao-lk.github.io/fast-bertopic/getting_started/representation/representation.html). These include models that focus on enhancing the keywords in the topic representations. **Second** are the generative models that attempt to label or summarize the topics instead. You can find an overview of [implemented LLMs here](https://tao-lk.github.io/fast-bertopic/getting_started/representation/llm).

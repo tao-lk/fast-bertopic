@@ -1,3 +1,4 @@
+from __future__ import annotations
 from bertopic.backend import BaseEmbedder
 from sklearn.utils.validation import check_is_fitted, NotFittedError
 

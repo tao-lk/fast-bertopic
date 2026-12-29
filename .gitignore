@@ -94,6 +94,14 @@ benchmark/results/html/
 benchmark/results/*.pkl
 benchmark/results/*.stats
 
+# Local-only benchmark and data
+benchmark/
+data/
+
 # Rust extension build artifacts
 rust_core/target/
 benchmark/rust_target/
+
+# PyPI credentials
+.pypi
+.pypirc

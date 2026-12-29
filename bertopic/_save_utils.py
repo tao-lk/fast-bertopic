@@ -1,3 +1,4 @@
+from __future__ import annotations
 import os
 import json
 import numpy as np
@@ -61,15 +62,15 @@ pipeline_tag: {PIPELINE_TAG}
 
 # {MODEL_NAME}
 
-This is a [BERTopic](https://github.com/MaartenGr/BERTopic) model.
-BERTopic is a flexible and modular topic modeling framework that allows for the generation of easily interpretable topics from large datasets.
+This is a [fast-bertopic](https://github.com/tao-lk/fast-bertopic) model, based on BERTopic.
+fast-bertopic is a Rust-accelerated topic modeling framework with BERTopic-compatible APIs.
 
 ## Usage
 
 To use this model, please install BERTopic:
 
 ```
-pip install -U bertopic
+pip install -U fast-bertopic
 ```
 
 You can use the model as follows:

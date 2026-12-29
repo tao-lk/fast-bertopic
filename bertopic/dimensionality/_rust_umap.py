@@ -10,6 +10,7 @@ import weakref
 import numpy as np
 
 _original_pairwise_distances = None
+_float32_fast_path = False
 _temp_paths: set[str] = set()
 
 
@@ -116,7 +117,7 @@ def _cosine_matrix(array, core, kind):
 
 
 def install() -> bool:
-    global _original_pairwise_distances
+    global _original_pairwise_distances, _float32_fast_path
     if os.environ.get("BERTOPIC_DISABLE_RUST_UMAP") == "1":
         return False
     if _original_pairwise_distances is not None:
@@ -132,6 +133,11 @@ def install() -> bool:
 
     original = umap_module.pairwise_distances
     cosine = distances.cosine
+    try:
+        probe = original(np.ones((2, 3), dtype=np.float32), metric=cosine)
+        float32_fast_path = probe.dtype == np.float32
+    except Exception:
+        float32_fast_path = False
 
     def _pairwise_distances(
         X,
@@ -139,36 +145,37 @@ def install() -> bool:
         metric="euclidean",
         *,
         n_jobs=None,
-        ensure_all_finite=True,
         **kwds,
     ):
-        if Y is None and metric is cosine and not kwds:
-            array = X
-            if isinstance(array, np.ndarray) and array.ndim == 2:
-                if ensure_all_finite and not np.isfinite(array).all():
-                    return original(
-                        X,
-                        Y,
-                        metric=metric,
-                        n_jobs=n_jobs,
-                        ensure_all_finite=ensure_all_finite,
-                        **kwds,
-                    )
-                if array.dtype == np.float32:
-                    return _cosine_matrix(array, core, "f32")
-                if array.dtype == np.float64:
+        array = X
+        if (
+            Y is None
+            and metric is cosine
+            and isinstance(array, np.ndarray)
+            and array.ndim == 2
+            and array.dtype in (np.float32, np.float64)
+        ):
+            finite_keys = {"ensure_all_finite", "force_all_finite"}
+            extra = {key: value for key, value in kwds.items() if key not in finite_keys}
+            finite_value = kwds.get("ensure_all_finite", kwds.get("force_all_finite", True))
+            dtype_supported = array.dtype == np.float64 or float32_fast_path
+            if dtype_supported and not extra:
+                requires_finite_check = finite_value is not False
+                if not requires_finite_check or np.isfinite(array).all():
+                    if array.dtype == np.float32:
+                        return _cosine_matrix(array, core, "f32")
                     return _cosine_matrix(array, core, "f64")
         return original(
             X,
             Y,
             metric=metric,
             n_jobs=n_jobs,
-            ensure_all_finite=ensure_all_finite,
             **kwds,
         )
 
     umap_module.pairwise_distances = _pairwise_distances
     _original_pairwise_distances = original
+    _float32_fast_path = float32_fast_path
     return True
 
 

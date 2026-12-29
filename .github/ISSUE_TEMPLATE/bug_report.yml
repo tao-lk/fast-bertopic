@@ -11,7 +11,7 @@ body:
   - type: checkboxes
     attributes:
       label: Have you searched existing issues?  🔎
-      description: Please search to see if an [issue](https://github.com/MaartenGr/BERTopic/issues) already exists for the issue you encountered.
+      description: Please search to see if an [issue](https://github.com/tao-lk/fast-bertopic/issues) already exists for the issue you encountered.
       options:
         - label: I have searched and found no existing issues
           required: true
@@ -37,9 +37,9 @@ body:
         ```
 
   - type: input
-    id: bertopic_version
+    id: fast_bertopic_version
     attributes:
-      label: BERTopic Version
-      description: What version of BERTopic are you using?
+      label: fast-bertopic Version
+      description: What version of fast-bertopic are you using?
     validations:
       required: true

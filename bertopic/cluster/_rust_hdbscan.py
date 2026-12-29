@@ -62,6 +62,9 @@ def _tree_to_labels(
             cluster_selection_epsilon_max=cluster_selection_epsilon_max,
         )
     linkage = np.ascontiguousarray(single_linkage_tree, dtype=np.float64)
+    max_cluster_size_value = 0
+    if max_cluster_size is not None and np.isfinite(max_cluster_size) and max_cluster_size > 0:
+        max_cluster_size_value = int(max_cluster_size)
     (
         labels,
         probabilities,
@@ -77,7 +80,7 @@ def _tree_to_labels(
         bool(allow_single_cluster),
         bool(match_reference_implementation),
         float(cluster_selection_epsilon),
-        int(max_cluster_size),
+        max_cluster_size_value,
         float(cluster_selection_epsilon_max),
     )
     labels = np.asarray(labels, dtype=np.intp)

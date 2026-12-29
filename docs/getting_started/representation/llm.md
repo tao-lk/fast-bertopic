@@ -1,4 +1,4 @@
-As we have seen in the [previous section](https://maartengr.github.io/BERTopic/getting_started/representation/representation.html), the topics that you get from BERTopic can be fine-tuned using a number of approaches. Here, we are going to focus on text generation Large Language Models such as ChatGPT, GPT-4, and open-source solutions.
+As we have seen in the [previous section](https://tao-lk.github.io/fast-bertopic/getting_started/representation/representation.html), the topics that you get from BERTopic can be fine-tuned using a number of approaches. Here, we are going to focus on text generation Large Language Models such as ChatGPT, GPT-4, and open-source solutions.
 
 Using these techniques, we can further fine-tune topics to generate labels, summaries, poems of topics, and more. To do so, we first generate a set of keywords and documents that describe a topic best using BERTopic's c-TF-IDF calculate. Then, these candidate keywords and documents are passed to the text generation model and asked to generate output that fits the topic best.
 
@@ -470,7 +470,7 @@ representation_model = OpenAI(client, model="gpt-4o-mini", prompt=summarization_
 ```
 
 The above is not constrained to just creating a short description or summary of the topic, we can extract labels, keywords, poems, example documents, extensitive descriptions, and more using this method!
-If you want to have multiple representations of a single topic, it might be worthwhile to also check out [**multi-aspect**](https://maartengr.github.io/BERTopic/getting_started/multiaspect/multiaspect.html) topic modeling with BERTopic.
+If you want to have multiple representations of a single topic, it might be worthwhile to also check out [**multi-aspect**](https://tao-lk.github.io/fast-bertopic/getting_started/multiaspect/multiaspect.html) topic modeling with BERTopic.
 
 ## **Ollama**
 

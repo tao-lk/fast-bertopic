@@ -1,6 +1,6 @@
-# Contributing to BERTopic
+# Contributing to fast-bertopic
 
-Hi! Thank you for considering contributing to BERTopic. With the modular nature of BERTopic, many new add-ons, backends, representation models, sub-models, and LLMs, can quickly be added to keep up with the incredibly fast-pacing field.
+Hi! Thank you for considering contributing to fast-bertopic. The project keeps BERTopic-compatible APIs while accelerating the modeling core with Rust.
 
 Whether contributions are new features, better documentation, bug fixes, or improvement on the repository itself, anything is appreciated!
 
@@ -8,7 +8,7 @@ Whether contributions are new features, better documentation, bug fixes, or impr
 
 ### 🤖 Contributing Code
 
-To contribute to this project, we follow an `issue -> pull request` approach for main features and bug fixes. This means that any new feature, bug fix, or anything else that touches on code directly needs to start from an issue first. That way, the main discussion about what needs to be added/fixed can be done in the issue before creating a pull request. This makes sure that we are on the same page before you start coding your pull request. If you start working on an issue, please assign it to yourself but do so after there is an agreement with the maintainer, [@MaartenGr](https://github.com/MaartenGr).
+To contribute to this project, we follow an `issue -> pull request` approach for main features and bug fixes. This means that any new feature, bug fix, or anything else that touches on code directly needs to start from an issue first. That way, the main discussion about what needs to be added/fixed can be done in the issue before creating a pull request. This makes sure that we are on the same page before you start coding your pull request. If you start working on an issue, please assign it to yourself but do so after there is an agreement with the maintainer, [@tao-lk](https://github.com/tao-lk).
 
 When there is agreement on the assigned approach, a pull request can be created in which the fix/feature can be added. This follows a  ["fork and pull request"](https://docs.github.com/en/get-started/quickstart/contributing-to-projects) workflow.
 Please do not try to push directly to this repo unless you are a maintainer.
@@ -32,7 +32,7 @@ To start contributing, make sure to first start from a fresh environment. Using 
 
 If you are using conda, you can approach it as follows:
 
-1. Create and activate a new conda environment (e.g., `conda create -n bertopic python=3.10`)
+1. Create and activate a new conda environment supporting Python 3.8 or newer, for example `conda create -n fast-bertopic python=3.8`
 2. Install requirements (e.g., `pip install .[dev]`)
   * This makes sure to also install documentation and testing packages
 3. (Optional) Run `make docs` to build your documentation
@@ -57,8 +57,8 @@ When you run into any issue with the above or need help to start with a pull req
 
 ## 🏆 Recognition
 
-If your contribution has made its way into a new release of BERTopic, you will be given credit in the changelog of the new release! Regardless of the size of the contribution, any help is greatly appreciated.
+If your contribution has made its way into a new release of fast-bertopic, you will be given credit in the changelog of the new release! Regardless of the size of the contribution, any help is greatly appreciated.
 
 ## 🎈 Release
 
-BERTopic tries to mostly follow [semantic versioning](https://semver.org/) for its new releases. Even though BERTopic has been around for a few years now, it is still pre-1.0 software. With the rapid chances in the field and as a way to keep up, this versioning is on purpose. Backwards-compatibility is taken into account but integrating new features and thereby keeping up with the field takes priority. Especially since BERTopic focuses on modularity, flexibility is necessary.
+fast-bertopic starts at version 0.0.1 and each release increments only 0.0.1. Backward compatibility with the BERTopic 0.17.4 public API is required for core changes.
