@@ -86,3 +86,10 @@ venv.bak/
 
 # mkdocs
 site/
+
+# Benchmark
+benchmark/cache/
+benchmark/models/
+benchmark/results/html/
+benchmark/results/*.pkl
+benchmark/results/*.stats
