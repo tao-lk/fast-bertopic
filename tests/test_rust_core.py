@@ -267,13 +267,24 @@ def test_rust_ctfidf_matches_python_path_exactly(monkeypatch):
                 assert np.array_equal(rust_result.data, python_result.data)
 
 
-def test_rust_umap_cosine_matches_original_exactly():
+def _umap_pairwise_entry():
     import umap.distances as distances
     import umap.umap_ as umap_module
 
     from fast_bertopic.dimensionality import _rust_umap
 
-    original = _rust_umap._original_pairwise_distances
+    if _rust_umap._original_numba_aware_pairwise_distances is not None:
+        return (
+            distances.numba_aware_pairwise_distances,
+            _rust_umap._original_numba_aware_pairwise_distances,
+        )
+    return umap_module.pairwise_distances, _rust_umap._original_pairwise_distances
+
+
+def test_rust_umap_cosine_matches_original_exactly():
+    import umap.distances as distances
+
+    entry, original = _umap_pairwise_entry()
     assert original is not None
     rng = np.random.default_rng(29)
     for dtype in [np.float32, np.float64]:
@@ -286,18 +297,63 @@ def test_rust_umap_cosine_matches_original_exactly():
             non_contiguous = wide[:, ::2]
             for data in [matrix, non_contiguous]:
                 expected = original(data, metric=distances.cosine)
-                actual = umap_module.pairwise_distances(data, metric=distances.cosine)
+                actual = entry(data, metric=distances.cosine)
                 assert actual.dtype == expected.dtype
                 assert np.array_equal(expected, actual)
 
 
-def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch):
+def test_rust_umap_installs_available_upstream_entry():
     import umap.distances as distances
     import umap.umap_ as umap_module
+
+    from fast_bertopic.dimensionality import _rust_umap
+
+    if hasattr(umap_module, "pairwise_distances"):
+        assert "legacy" in _rust_umap._patched_api
+        assert _rust_umap._original_pairwise_distances is not None
+        assert getattr(umap_module, "_bertopic_rust_umap_installed", False)
+    if hasattr(distances, "numba_aware_pairwise_distances"):
+        assert "numba_aware" in _rust_umap._patched_api
+        assert _rust_umap._original_numba_aware_pairwise_distances is not None
+        assert getattr(distances, "_bertopic_rust_umap_installed", False)
+
+
+def test_rust_umap_wrappers_support_both_upstream_entry_points(monkeypatch):
+    import umap.distances as distances
 
     from fast_bertopic import _core
     from fast_bertopic.dimensionality import _rust_umap
 
+    monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
+    monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
+    rng = np.random.default_rng(41)
+    matrix = rng.normal(size=(9, 24)).astype(np.float32)
+    expected = _core.umap_pairwise_cosine_f32(matrix)
+    calls = []
+
+    def original(*args, **kwargs):
+        calls.append((args, kwargs))
+        return "fallback"
+
+    legacy = _rust_umap._make_legacy_wrapper(original, _core, distances.cosine, True)
+    numba_aware = _rust_umap._make_numba_aware_wrapper(
+        original, _core, distances.cosine, True
+    )
+    assert np.array_equal(legacy(matrix, metric=distances.cosine), expected)
+    assert np.array_equal(numba_aware(matrix, metric=distances.cosine), expected)
+    assert np.array_equal(numba_aware(matrix, distances.cosine), expected)
+    assert legacy(matrix, np.ones_like(matrix), metric=distances.cosine) == "fallback"
+    assert numba_aware(matrix, distances.cosine, Y=np.ones_like(matrix)) == "fallback"
+    assert len(calls) == 2
+
+
+def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch):
+    import umap.distances as distances
+
+    from fast_bertopic import _core
+    from fast_bertopic.dimensionality import _rust_umap
+
+    entry, _ = _umap_pairwise_entry()
     rng = np.random.default_rng(31)
     for dtype, full_kernel, row_kernel in [
         (np.float32, _core.umap_pairwise_cosine_f32, _core.umap_pairwise_cosine_rows_f32),
@@ -316,7 +372,7 @@ def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch)
             continue
         monkeypatch.delenv("BERTOPIC_UMAP_MEMORY_LIMIT", raising=False)
         monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
-        normal = umap_module.pairwise_distances(matrix, metric=distances.cosine)
+        normal = entry(matrix, metric=distances.cosine)
         assert type(normal) is np.ndarray
         assert np.array_equal(normal, expected)
         monkeypatch.setenv("BERTOPIC_UMAP_MEMORY_LIMIT", "1")
@@ -325,7 +381,7 @@ def test_umap_chunked_cosine_matches_in_memory_and_chunk_invariance(monkeypatch)
                 monkeypatch.delenv("BERTOPIC_UMAP_CHUNK_BYTES", raising=False)
             else:
                 monkeypatch.setenv("BERTOPIC_UMAP_CHUNK_BYTES", chunk)
-            streamed = umap_module.pairwise_distances(matrix, metric=distances.cosine)
+            streamed = entry(matrix, metric=distances.cosine)
             assert isinstance(streamed, np.memmap)
             assert streamed.dtype == dtype
             assert streamed.shape == expected.shape

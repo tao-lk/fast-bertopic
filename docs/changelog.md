@@ -5,6 +5,17 @@ hide:
 
 # Changelog
 
+## **Version 0.0.4**
+*Release date: 30 December, 2026*
+
+第四个公开版本，版本号按 `0.0.1` 步长递增。
+
+### 变更
+
+- UMAP余弦距离补丁同时适配`umap-learn` 0.5.x的`umap.umap_.pairwise_distances`与0.6.x的`umap.distances.numba_aware_pairwise_distances`两种内部入口。
+- 在`umap-learn` 0.5.12与0.6.1环境中验证余弦距离矩阵与上游逐位一致，并覆盖float32、float64、非连续输入与分块memmap路径。
+- 新增Windows x64与Linux x86_64稳定ABI预编译轮子，Linux轮子标签为`cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64`。
+
 ## **Version 0.0.3**
 *Release date: 30 December, 2026*
 

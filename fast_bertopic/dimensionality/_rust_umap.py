@@ -10,6 +10,9 @@ import weakref
 import numpy as np
 
 _original_pairwise_distances = None
+_original_numba_aware_pairwise_distances = None
+_installed = False
+_patched_api = ""
 _float32_fast_path = False
 _temp_paths: set[str] = set()
 
@@ -116,11 +119,70 @@ def _cosine_matrix(array, core, kind):
     return core.umap_pairwise_cosine_f64(contiguous)
 
 
+def _fast_cosine_result(X, Y, metric, kwds, core, cosine, float32_fast_path):
+    if (
+        Y is None
+        and metric is cosine
+        and isinstance(X, np.ndarray)
+        and X.ndim == 2
+        and X.dtype in (np.float32, np.float64)
+    ):
+        finite_keys = {"ensure_all_finite", "force_all_finite"}
+        extra = {key: value for key, value in kwds.items() if key not in finite_keys}
+        finite_value = kwds.get("ensure_all_finite", kwds.get("force_all_finite", True))
+        dtype_supported = X.dtype == np.float64 or float32_fast_path
+        if dtype_supported and not extra:
+            if finite_value is False or np.isfinite(X).all():
+                if X.dtype == np.float32:
+                    return _cosine_matrix(X, core, "f32")
+                return _cosine_matrix(X, core, "f64")
+    return None
+
+
+def _make_legacy_wrapper(original, core, cosine, float32_fast_path):
+    def _pairwise_distances(
+        X,
+        Y=None,
+        metric="euclidean",
+        *,
+        n_jobs=None,
+        **kwds,
+    ):
+        result = _fast_cosine_result(
+            X, Y, metric, kwds, core, cosine, float32_fast_path
+        )
+        if result is not None:
+            return result
+        return original(
+            X,
+            Y,
+            metric=metric,
+            n_jobs=n_jobs,
+            **kwds,
+        )
+
+    return _pairwise_distances
+
+
+def _make_numba_aware_wrapper(original, core, cosine, float32_fast_path):
+    def _numba_aware_pairwise_distances(X, metric, Y=None, **kwds):
+        result = _fast_cosine_result(
+            X, Y, metric, kwds, core, cosine, float32_fast_path
+        )
+        if result is not None:
+            return result
+        return original(X, metric, Y=Y, **kwds)
+
+    return _numba_aware_pairwise_distances
+
+
 def install() -> bool:
-    global _original_pairwise_distances, _float32_fast_path
+    global _original_pairwise_distances
+    global _original_numba_aware_pairwise_distances
+    global _installed, _patched_api, _float32_fast_path
     if os.environ.get("BERTOPIC_DISABLE_RUST_UMAP") == "1":
         return False
-    if _original_pairwise_distances is not None:
+    if _installed:
         return True
     try:
         import umap.distances as distances
@@ -131,52 +193,47 @@ def install() -> bool:
     if core is None:
         return False
 
-    original = umap_module.pairwise_distances
+    legacy_original = getattr(umap_module, "pairwise_distances", None)
+    numba_original = getattr(distances, "numba_aware_pairwise_distances", None)
+    if legacy_original is None and numba_original is None:
+        return False
+
     cosine = distances.cosine
-    try:
-        probe = original(np.ones((2, 3), dtype=np.float32), metric=cosine)
-        float32_fast_path = probe.dtype == np.float32
-    except Exception:
-        float32_fast_path = False
 
-    def _pairwise_distances(
-        X,
-        Y=None,
-        metric="euclidean",
-        *,
-        n_jobs=None,
-        **kwds,
-    ):
-        array = X
-        if (
-            Y is None
-            and metric is cosine
-            and isinstance(array, np.ndarray)
-            and array.ndim == 2
-            and array.dtype in (np.float32, np.float64)
-        ):
-            finite_keys = {"ensure_all_finite", "force_all_finite"}
-            extra = {key: value for key, value in kwds.items() if key not in finite_keys}
-            finite_value = kwds.get("ensure_all_finite", kwds.get("force_all_finite", True))
-            dtype_supported = array.dtype == np.float64 or float32_fast_path
-            if dtype_supported and not extra:
-                requires_finite_check = finite_value is not False
-                if not requires_finite_check or np.isfinite(array).all():
-                    if array.dtype == np.float32:
-                        return _cosine_matrix(array, core, "f32")
-                    return _cosine_matrix(array, core, "f64")
-        return original(
-            X,
-            Y,
-            metric=metric,
-            n_jobs=n_jobs,
-            **kwds,
+    def _probe(original):
+        try:
+            probe = original(np.ones((2, 3), dtype=np.float32), metric=cosine)
+            return probe.dtype == np.float32
+        except Exception:
+            return False
+
+    legacy_fast_path = _probe(legacy_original) if legacy_original is not None else True
+    numba_fast_path = _probe(numba_original) if numba_original is not None else True
+    _float32_fast_path = legacy_fast_path and numba_fast_path
+
+    patched = []
+    if legacy_original is not None:
+        _original_pairwise_distances = legacy_original
+        umap_module.pairwise_distances = _make_legacy_wrapper(
+            legacy_original, core, cosine, legacy_fast_path
         )
+        umap_module._bertopic_rust_umap_installed = True
+        patched.append("legacy")
+    if numba_original is not None:
+        _original_numba_aware_pairwise_distances = numba_original
+        distances.numba_aware_pairwise_distances = _make_numba_aware_wrapper(
+            numba_original, core, cosine, numba_fast_path
+        )
+        distances._bertopic_rust_umap_installed = True
+        patched.append("numba_aware")
 
-    umap_module.pairwise_distances = _pairwise_distances
-    _original_pairwise_distances = original
-    _float32_fast_path = float32_fast_path
+    _patched_api = "+".join(patched)
+    _installed = True
     return True
+
+
+def is_installed() -> bool:
+    return _installed
 
 
 def _core_module():

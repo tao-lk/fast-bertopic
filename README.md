@@ -22,24 +22,24 @@
 
 ## 安装
 
-当前 `0.0.3` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子：
+当前 `0.0.4` 版本提供 CPython 3.8 及以上 Windows x64 与 Linux x86_64 稳定 ABI 轮子：
 
 ```bash
-pip install fast-bertopic==0.0.3
+pip install fast-bertopic==0.0.4
 ```
 
 安装语义嵌入与可视化扩展：
 
 ```bash
-pip install "fast-bertopic[embedding,plotting]==0.0.3"
+pip install "fast-bertopic[embedding,plotting]==0.0.4"
 ```
 
-轮子标签为 `cp38-abi3-win_amd64`，使用 Python 3.8 稳定 ABI 构建，可在 CPython 3.8 至 3.14 的 Windows x64 环境安装使用。其他操作系统平台尚未提供预编译轮子，需要从对应平台构建 Rust 扩展。
+Windows 轮子标签为 `cp38-abi3-win_amd64`，Linux 轮子标签为 `cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64`，均使用 Python 3.8 稳定 ABI 构建，可在 CPython 3.8 至 3.14 的对应平台安装使用。Linux 轮子要求 glibc 2.17 及以上。其他平台需要从源码构建 Rust 扩展。
 
 运行时依赖：
 
 - `hdbscan>=0.8.29`
-- `umap-learn>=0.5.0`
+- `umap-learn>=0.5.0`，同时兼容 0.5.x 与 0.6.x 两套内部距离计算接口
 - `numpy>=1.20.0`
 - `pandas>=1.1.5`
 - `scikit-learn>=1.0`
@@ -112,7 +112,7 @@ topics, probabilities = topic_model.fit_transform(docs, embeddings=embeddings)
 | --- | --- | --- |
 | HDBSCAN | 树处理、全体成员概率 | 主题分配与上游一致，概率矩阵误差不超过浮点容差 |
 | c-TF-IDF | 稀疏矩阵与主题词权重计算 | 主题词权重与上游一致 |
-| UMAP | 余弦距离矩阵计算 | 支持 float32 与 float64 内核，新版 UMAP 返回 float32 距离矩阵时与上游逐位一致，旧版 UMAP 返回 float64 时自动回退上游路径；超内存时支持分块 |
+| UMAP | 余弦距离矩阵计算 | 支持 float32 与 float64 内核，兼容 umap-learn 0.5.x 与 0.6.x；新版 UMAP 返回 float32 距离矩阵时与上游逐位一致，旧版 UMAP 返回 float64 时自动回退上游路径；超内存时支持分块 |
 | 概率流式路径 | 大样本 memmap 分块计算 | 不同分块大小结果逐位一致 |
 
 Rust 重写覆盖本地建模核心，不替代嵌入模型推理本身。嵌入计算耗时取决于所选择的嵌入模型与运行设备。
@@ -131,7 +131,7 @@ Rust 重写覆盖本地建模核心，不替代嵌入模型推理本身。嵌入
 - 仓库：[github.com/tao-lk/fast-bertopic](https://github.com/tao-lk/fast-bertopic)
 - 问题反馈：[GitHub Issues](https://github.com/tao-lk/fast-bertopic/issues)
 - 首个版本：`0.0.1`
-- 版本规则：后续每次发布仅递增 `0.0.1`，例如 `0.0.1`、`0.0.2`、`0.0.3`
+- 版本规则：后续每次发布仅递增 `0.0.1`，例如 `0.0.1`、`0.0.2`、`0.0.3`、`0.0.4`
 
 ## 上游致谢
 

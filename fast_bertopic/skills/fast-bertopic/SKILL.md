@@ -1,6 +1,6 @@
 ---
 name: fast-bertopic
-version: 0.0.3
+version: 0.0.4
 display_name: fast-bertopic主题建模加速
 display_name_en: Fast BERTopic Topic Modeling
 description: fast-bertopic包的使用手册。进行BERTopic主题建模、预计算嵌入拟合、成员概率计算、子模型替换、动态主题、分层主题、在线主题、监督与半监督主题、多视角主题表示、结果读取、可视化与序列化时，应先阅读本文件。用户提到fast-bertopic、fast_bertopic、BERTopic、c-TF-IDF、UMAP、HDBSCAN、主题概率、KeyBERTInspired、MaximalMarginalRelevance、topics_over_time、hierarchical_topics、partial_fit或Rust加速主题建模时使用。

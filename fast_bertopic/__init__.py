@@ -8,7 +8,7 @@ from fast_bertopic.dimensionality._rust_umap import install as _install_rust_uma
 try:
     __version__ = version("fast-bertopic")
 except PackageNotFoundError:
-    __version__ = "0.0.3"
+    __version__ = "0.0.4"
 
 _install_rust_hdbscan()
 _install_rust_umap()

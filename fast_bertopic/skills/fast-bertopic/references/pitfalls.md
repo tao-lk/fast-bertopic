@@ -6,7 +6,8 @@
 |---|---|---|
 | `ModuleNotFoundError: fast_bertopic` | 从源码目录运行但未设置路径 | 将仓库根目录加入`PYTHONPATH`，不要只加入`fast_bertopic`子目录 |
 | `fast_bertopic.__version__`与预期不一致 | 命中了旧源码目录或旧扩展文件 | 输出`fast_bertopic.__file__`与`sys.executable`，清理旧构建后重新安装 |
-| 导入时报Rust扩展缺失或加载失败 | 当前平台没有匹配轮子或扩展未构建 | 确认轮子平台标签，Windows x64使用`cp38-abi3-win_amd64`；其他平台从源码构建Rust扩展 |
+| 导入时报Rust扩展缺失或加载失败 | 当前平台没有匹配轮子或扩展未构建 | 确认轮子平台标签，Windows x64使用`cp38-abi3-win_amd64`，Linux x86_64使用`manylinux_2_17_x86_64`轮子；其他平台从源码构建Rust扩展 |
+| 升级`umap-learn`后导入失败或余弦距离补丁未生效 | 不同版本的UMAP内部距离入口不同 | 0.5.x使用`umap.umap_.pairwise_distances`，0.6.x使用`umap.distances.numba_aware_pairwise_distances`；0.0.4及以上版本自动识别并适配两种入口 |
 | 缺少`plotly`时调用可视化报错 | `plotly`属于`plotting`扩展 | 执行`pip install fast-bertopic[plotting]` |
 | 缺少`sentence-transformers`时默认嵌入不可用 | 该依赖属于`embedding`扩展，基础安装回退到Tfidf与SVD | 执行`pip install fast-bertopic[embedding]`，或显式传入预计算嵌入 |
 | 缺少`torch`或`transformers`时文本生成与零样本分类不可用 | 相关类属于`transformers`扩展 | 执行`pip install fast-bertopic[transformers]` |
