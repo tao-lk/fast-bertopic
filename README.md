@@ -22,16 +22,16 @@
 
 ## 安装
 
-当前 `0.0.2` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子：
+当前 `0.0.3` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子：
 
 ```bash
-pip install fast-bertopic==0.0.2
+pip install fast-bertopic==0.0.3
 ```
 
 安装语义嵌入与可视化扩展：
 
 ```bash
-pip install "fast-bertopic[embedding,plotting]==0.0.2"
+pip install "fast-bertopic[embedding,plotting]==0.0.3"
 ```
 
 轮子标签为 `cp38-abi3-win_amd64`，使用 Python 3.8 稳定 ABI 构建，可在 CPython 3.8 至 3.14 的 Windows x64 环境安装使用。其他操作系统平台尚未提供预编译轮子，需要从对应平台构建 Rust 扩展。
@@ -60,6 +60,19 @@ pip install "fast-bertopic[embedding,plotting]==0.0.2"
 - Python 3.8 及以上
 - Rust 工具链与 MSVC 链接器
 - 运行时依赖由 `pyproject.toml` 指定
+
+### 随包分发的 agent skill
+
+`fast_bertopic/skills/fast-bertopic/SKILL.md` 随 wheel 分发，`references/` 下四份参考文档一并打包：`api.md`、`submodels.md`、`variants.md` 与 `pitfalls.md`。执行 `import fast_bertopic` 时，包按 `fast_bertopic.__version__` 将 skill 同步至 `~/.agents/skills/fast-bertopic`；目标目录已存在相同版本时不覆盖。
+
+设置环境变量 `FAST_BERTOPIC_NO_SKILL=1` 可关闭自动同步。修改 skill 但未提升包版本时，可显式刷新：
+
+```python
+import fast_bertopic
+fast_bertopic._skill_install.install(fast_bertopic.__version__, force=True)
+```
+
+skill 用于指导编码助手先确认建模任务、默认参数、最小示例与输出口径，再按需查阅API、子模型、主题变体与故障诊断细则。skill 仅使用仓库内相对路径，不改变 `fast_bertopic.__all__` 的公共接口范围。
 
 ## 快速开始
 

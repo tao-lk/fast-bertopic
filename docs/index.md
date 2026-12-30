@@ -11,10 +11,10 @@ hide:
 
 ## 安装
 
-当前 `0.0.2` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子，轮子标签为 `cp38-abi3-win_amd64`：
+当前 `0.0.3` 版本提供 CPython 3.8 及以上 Windows x64 稳定 ABI 轮子，轮子标签为 `cp38-abi3-win_amd64`：
 
 ```bash
-pip install fast-bertopic==0.0.2
+pip install fast-bertopic==0.0.3
 ```
 
 其他操作系统平台当前未提供预编译轮子，需要从对应平台构建 Rust 扩展。

@@ -5,6 +5,17 @@ hide:
 
 # Changelog
 
+## **Version 0.0.3**
+*Release date: 30 December, 2026*
+
+第三个公开版本，版本号按 `0.0.1` 步长递增。
+
+### 变更
+
+- 新增随包分发的agent skill，包含`SKILL.md`与`api.md`、`submodels.md`、`variants.md`、`pitfalls.md`四份参考文档。
+- 导入`fast_bertopic`时按包版本将skill同步至`~/.agents/skills/fast-bertopic`，相同版本跳过覆盖，设置`FAST_BERTOPIC_NO_SKILL=1`可关闭同步。
+- 轮子继续使用Python 3.8稳定ABI，标签为`cp38-abi3-win_amd64`。
+
 ## **Version 0.0.2**
 *Release date: 30 December, 2026*
 

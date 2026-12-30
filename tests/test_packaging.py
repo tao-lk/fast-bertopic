@@ -14,7 +14,7 @@ def test_distribution_metadata_matches_project():
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     project = metadata["project"]
     assert project["name"] == "fast-bertopic"
-    assert project["version"] == "0.0.2"
+    assert project["version"] == "0.0.3"
     assert project["authors"][0]["name"] == "洛卡"
     assert "github.com/tao-lk/fast-bertopic" in project["urls"]["Homepage"]
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fast-bertopic"
-version = "0.0.2"
+version = "0.0.3"
 description = "Rust-accelerated BERTopic-compatible topic modeling with matching public APIs and numerical results."
 readme = "README.md"
 license = "MIT"
@@ -109,7 +109,12 @@ include = ["fast_bertopic*"]
 exclude = ["tests"]
 
 [tool.setuptools.package-data]
-fast_bertopic = ["_core*.pyd", "_core*.so"]
+fast_bertopic = [
+    "_core*.pyd",
+    "_core*.so",
+    "skills/fast-bertopic/*",
+    "skills/fast-bertopic/references/*",
+]
 
 [tool.ruff]
 line-length = 120
